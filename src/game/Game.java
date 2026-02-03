@@ -46,7 +46,7 @@ public class Game {
         UserView view = new UserView(world, 500, 500);
 
 
-        //optional: draw a 1-metre grid over the view
+        //optional: draw a 1-metre grid over the view.
         // view.setGridResolution(1);
 
 
