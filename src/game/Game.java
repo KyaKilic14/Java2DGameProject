@@ -1,3 +1,4 @@
+
 package game;
 
 import city.cs.engine.*;
@@ -31,45 +32,12 @@ public class Game {
         ground.setPosition(new Vec2(0f, -7.0f));
 
         // make a suspended platform
-        /*
-        Shape platformShape = new BoxShape(3, 0.5f);
-        StaticBody platform1 = new StaticBody(world, platformShape);
-        platform1.setPosition(new Vec2(-8, -4f));
-        */
 
         // add a bush image and object
-        Shape bushShape = new PolygonShape(
-                -1.4f,  0.8f,// top left point
-                0.0f, 2.0f, // top spike point
-                1.4f, 0.8f, // top right point
-                2.5f, -1.0f,// bottom right
-                -2.5f, -1.0f    // bottom left
-        );
-        //polygon ^^
-
-        StaticBody bush = new StaticBody(world, bushShape);
-        bush.setPosition(new Vec2(0f, -5.5f));
-        bush.addImage(new BodyImage("data/bush.png", 5));
+        new spikeBush(world, new Vec2(0f, -5.5f)); // calls class
 
         //make a character (with an overlaid image)
-        Shape studentShape = new BoxShape(1,2);
-        DynamicBody student = new DynamicBody(world, studentShape);
-        student.setPosition(new Vec2(6,-5));
-        student.addImage(new BodyImage("data/catWizard.png", 5));
-
-
-        //3. make a view to look into the game world
-        GameView view = new GameView(world, 800, 600);
-
-
-        //optional: draw a 1-metre grid over the view.
-        // view.setGridResolution(1);
-
-
-        //4. create a Java window (frame) and add the game
-        //   view to it
-        final JFrame frame = new JFrame("City Game");
-        frame.add(view);
+        final JFrame frame = getJFrame(world);
 
         // enable the frame to quit the application
         // when the x button is pressed
@@ -89,7 +57,31 @@ public class Game {
         world.start();
     }
 
-    /** Run the game. */
+    private static JFrame getJFrame(World world) { // a reusable method, only job is to hold the 'world'.
+        summonWizard student = new summonWizard(world, new Vec2(6, -5));
+
+//        Shape studentShape = new BoxShape(1,2);
+//        DynamicBody student = new DynamicBody(world, studentShape);
+//        student.setPosition(new Vec2(6,-5));
+//        student.addImage(new BodyImage("data/catWizard.png", 5));
+
+
+        //3. make a view to look into the game world
+        GameView view = new GameView(world, 800, 600);
+
+
+        //optional: draw a 1-metre grid over the view.
+        // view.setGridResolution(1);
+
+
+        //4. create a Java window (frame) and add the game
+        //   view to it
+        final JFrame frame = new JFrame("City Game");
+        frame.add(view);
+        return frame;
+    }
+
+    /** Run the game. **/
     public static void main(String[] args) {
 
         new Game();
