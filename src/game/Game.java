@@ -43,7 +43,7 @@ public class Game {
 
 
         //3. make a view to look into the game world
-        UserView view = new UserView(world, 500, 500);
+        GameView view = new GameView(world, 800, 600);
 
 
         //optional: draw a 1-metre grid over the view.
@@ -77,5 +77,45 @@ public class Game {
     public static void main(String[] args) {
 
         new Game();
+    }
+    /**
+     * Custom view so we can draw a background image and a simple HUD.
+     * This extends the engine's UserView (so it still renders all bodies).
+     */
+    private static class GameView extends UserView {
+
+        private final Image background;
+
+        // Simple placeholder stats for Milestone 1 HUD (wire these to your GameWorld later)
+        private int score = 0;
+        private int lives = 3;
+
+        public GameView(World world, int width, int height) {
+            super(world, width, height);
+            background = new javax.swing.ImageIcon("data/background.png").getImage();
+        }
+
+        public void setScore(int score) {
+            this.score = score;
+        }
+
+        public void setLives(int lives) {
+            this.lives = lives;
+        }
+
+        @Override
+        protected void paintBackground(Graphics2D g) {
+            // Draw the background scaled to the current window size
+            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        }
+
+        @Override
+        protected void paintForeground(Graphics2D g) {
+            // Simple HUD (Milestone 1 requirement)
+            g.setFont(new Font("Arial", Font.BOLD, 16));
+            g.setColor(Color.WHITE);
+            g.drawString("Score: " + score, 10, 20);
+            g.drawString("Lives: " + lives, 10, 40);
+        }
     }
 }
