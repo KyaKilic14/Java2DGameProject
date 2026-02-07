@@ -36,11 +36,26 @@ public class Game {
         StaticBody platform1 = new StaticBody(world, platformShape);
         platform1.setPosition(new Vec2(-8, -4f));
         */
+
+        // add a bush image and object
+        Shape bushShape = new PolygonShape(
+                -1.4f,  0.8f,// top left point
+                0.0f, 2.0f, // top spike point
+                1.4f, 0.8f, // top right point
+                2.5f, -1.0f,// bottom right
+                -2.5f, -1.0f    // bottom left
+        );
+        //polygon ^^
+
+        StaticBody bush = new StaticBody(world, bushShape);
+        bush.setPosition(new Vec2(0f, -5.5f));
+        bush.addImage(new BodyImage("data/bush.png", 5));
+
         //make a character (with an overlaid image)
         Shape studentShape = new BoxShape(1,2);
         DynamicBody student = new DynamicBody(world, studentShape);
-        student.setPosition(new Vec2(4,-5));
-        student.addImage(new BodyImage("data/catWizard.png", 4));
+        student.setPosition(new Vec2(6,-5));
+        student.addImage(new BodyImage("data/catWizard.png", 5));
 
 
         //3. make a view to look into the game world
