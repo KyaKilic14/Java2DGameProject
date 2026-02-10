@@ -1,4 +1,3 @@
-
 package game;
 
 import city.cs.engine.BodyImage;
@@ -13,29 +12,52 @@ import org.jbox2d.common.Vec2;
  */
 public class summonWizard extends DynamicBody {
 
+    // Hitbox (half-width, half-height) in world units
+    private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
+
     // --- PLAYER STATS ---
     private int lives;
     private int health;
     private int maxHealth;
+
     // --- MOVEMENT ---
     private float walkSpeed;
     private float jumpStrength;
+
     // --- STATE FLAGS ---
     private boolean canJump;
-    private boolean invincible;
+    private long invincibleUntilMs;
+
     // --- SPAWN / RESPAWN ---
     private Vec2 spawnPoint;
     private Vec2 lastCheckPoint;
 
-
-    // Hitbox (half-width, half-height) in world units
-    private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
-
     public summonWizard(World world, Vec2 position) {
         super(world, WIZARD_SHAPE);
+
+        // physics + visuals
         setPosition(position);
         addImage(new BodyImage("data/catWizard.png", 5.0f));
+
+        // ---- initialise stats ----
+        this.lives = 3;
+
+        // health system (optional, but you declared it)
+        this.maxHealth = 100;
+        this.health = this.maxHealth;
+
+        // ---- movement tuning ----
+        this.walkSpeed = 6.0f;      // tune later
+        this.jumpStrength = 12.0f;  // tune later
+
+        // ---- state ----
+        this.canJump = false;
+        this.invincibleUntilMs = 0;
+
+        // ---- spawn / checkpoint ----
+        this.spawnPoint = new Vec2(position.x, position.y);
+        this.lastCheckPoint = new Vec2(position.x, position.y);
     }
 
-    // getters and setters
-};
+    // getters and setters go here
+}
