@@ -13,6 +13,21 @@ import org.jbox2d.common.Vec2;
  */
 public class summonWizard extends DynamicBody {
 
+    // --- PLAYER STATS ---
+    private int lives;
+    private int health;
+    private int maxHealth;
+    // --- MOVEMENT ---
+    private float walkSpeed;
+    private float jumpStrength;
+    // --- STATE FLAGS ---
+    private boolean canJump;
+    private boolean invincible;
+    // --- SPAWN / RESPAWN ---
+    private Vec2 spawnPoint;
+    private Vec2 lastCheckPoint;
+
+
     // Hitbox (half-width, half-height) in world units
     private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
 
@@ -21,4 +36,6 @@ public class summonWizard extends DynamicBody {
         setPosition(position);
         addImage(new BodyImage("data/catWizard.png", 5.0f));
     }
-}
+
+    // getters and setters
+};

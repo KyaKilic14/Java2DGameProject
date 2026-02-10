@@ -50,7 +50,7 @@ public class Game {
         // finally, make the frame visible
         frame.setVisible(true);
 
-        //optional: uncomment this to make a debugging view
+
          JFrame debugView = new DebugViewer(world, 500, 500);
 
         // start our game world simulation!
@@ -124,6 +124,7 @@ public class Game {
             g.setColor(Color.WHITE);
             g.drawString("Score: " + score, 10, 20);
             g.drawString("Lives: " + lives, 10, 40);
+           // setCentre();
         }
     }
 }
