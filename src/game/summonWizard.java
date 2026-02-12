@@ -95,4 +95,52 @@ public class summonWizard extends DynamicBody {
     public Vec2 getLastCheckPoint() {
         return lastCheckPoint;
     }
+    // setters
+    public void setWalkSpeed(float walkSpeed) {
+        this.walkSpeed = walkSpeed;
+    }
+
+    public void setJumpStrength(float jumpStrength) {
+        this.jumpStrength = jumpStrength;
+    }
+
+    public void setSpawnPoint(Vec2 spawnPoint) {
+        this.spawnPoint = new Vec2(spawnPoint.x, spawnPoint.y);
+    }
+
+    public void setLastCheckPoint(Vec2 lastCheckPoint) {
+        this.lastCheckPoint = new Vec2(lastCheckPoint.x, lastCheckPoint.y);
+    }
+
+    public void setCanJump(boolean canJump) {
+        this.canJump = canJump;
+    }
+
+    //---------------------------------------------------
+
+    // sub procedure to make the character take damage
+    public void takeDamage(int amount) {
+        if (isInvincible()) return;
+
+        health -= amount;
+
+        invincibleUntilMs = System.currentTimeMillis() + 1000; // delay on invincibility milliseconds
+
+        if (health <= 0) {
+            lives--; // lives is reduced by 1
+            health = maxHealth; // health is restored in preparation for respawn
+            // need a die procedure & animation
+            // need a respawn procedure and animation
+            // to do: respawn here
+        }
+    }
+
+    //respawn
+
+    public void respawn() {
+        setPosition(new Vec2(spawnPoint.x, spawnPoint.y));// sets spawn point, last checkpoint eventually
+        setLinearVelocity(new Vec2(0, 0)); // makes the character still
+        setAngularVelocity(0);
+        canJump = false;
+    }
 }
