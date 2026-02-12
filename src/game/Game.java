@@ -35,6 +35,8 @@ public class Game {
         frame.setVisible(true);
 
         // Important for WASD to work
+        frame.setFocusable(true);
+        frame.requestFocus();
         frame.requestFocusInWindow();
 
         // Debug viewer shows hitboxes (useful while developing)
@@ -53,12 +55,17 @@ public class Game {
         // Custom view (draws background + HUD)
         GameView view = new GameView(world, 800, 600);
 
+
         final JFrame frame = new JFrame("City Game");
         frame.add(view);
 
         // Connect keyboard to player
         PlayerController controller = new PlayerController(hero1);
         frame.addKeyListener(controller);
+
+        view.addKeyListener(controller);
+        view.setFocusable(true);
+        view.requestFocusInWindow();
 
         return frame;
     }

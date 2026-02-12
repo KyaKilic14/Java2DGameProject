@@ -16,7 +16,7 @@ public class PlayerController extends KeyAdapter {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
-
+        System.out.println("Key pressed: " + e.getKeyCode());
         if (code == KeyEvent.VK_A) {
             leftHeld = true;
             player.moveLeft();
