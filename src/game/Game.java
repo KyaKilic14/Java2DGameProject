@@ -1,100 +1,77 @@
-
 package game;
 
 import city.cs.engine.*;
-import city.cs.engine.Shape;
 import org.jbox2d.common.Vec2;
 
 import javax.swing.JFrame;
+import java.awt.Graphics2D;
+import java.awt.Font;
+import java.awt.Color;
+import java.awt.Image;
 
-import java.awt.*;
-import java.io.IOException;
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
-
-/**
- * Your main game entry point
- */
 public class Game {
 
-
-    /** Initialise a new Game. */
     public Game() {
 
-        //1. make an empty game world
+        // 1) Create physics world
         World world = new World();
 
-        //2. populate it with bodies (ex: platforms, collectibles, characters)
-
-        //make a ground platform //invisible so character walks on grass
+        // 2) Ground (invisible, player walks on this)
+        // BoxShape uses HALF sizes (30 wide each side, 0.5 tall each side)
         Shape shape = new BoxShape(30, 0.0f);
         StaticBody ground = new StaticBody(world, shape);
         ground.setPosition(new Vec2(0f, -7.0f));
 
-        // make a suspended platform
+        // 3) Add bush obstacle using custom class
+        new spikeBush(world, new Vec2(0f, -5.0f));
 
-        // add a bush image and object
-        new spikeBush(world, new Vec2(0f, -5.5f)); // calls class
-
-        //make a character (with an overlaid image)
+        // 4) Build window + player + view
         final JFrame frame = getJFrame(world);
 
-        // enable the frame to quit the application
-        // when the x button is pressed
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationByPlatform(true);
-        // don't let the frame be resized
         frame.setResizable(false);
-        // size the frame to fit the world view
         frame.pack();
-        // finally, make the frame visible
         frame.setVisible(true);
 
+        // Important for WASD to work
+        frame.requestFocusInWindow();
 
-         JFrame debugView = new DebugViewer(world, 500, 500);
+        // Debug viewer shows hitboxes (useful while developing)
+        JFrame debugView = new DebugViewer(world, 500, 500);
 
-        // start our game world simulation!
+        // Start physics engine
         world.start();
     }
 
-    private static JFrame getJFrame(World world) { // a reusable method, only job is to hold the 'world'.
-        summonWizard student = new summonWizard(world, new Vec2(6, -5));
+    // Creates the window and attaches the player + controller
+    private static JFrame getJFrame(World world) {
 
-//        Shape studentShape = new BoxShape(1,2);
-//        DynamicBody student = new DynamicBody(world, studentShape);
-//        student.setPosition(new Vec2(6,-5));
-//        student.addImage(new BodyImage("data/catWizard.png", 5));
+        // Create player
+        summonWizard hero1 = new summonWizard(world, new Vec2(6, -5));
 
-
-        //3. make a view to look into the game world
+        // Custom view (draws background + HUD)
         GameView view = new GameView(world, 800, 600);
 
-
-        //optional: draw a 1-metre grid over the view.
-        // view.setGridResolution(1);
-
-
-        //4. create a Java window (frame) and add the game
-        //   view to it
         final JFrame frame = new JFrame("City Game");
         frame.add(view);
+
+        // Connect keyboard to player
+        PlayerController controller = new PlayerController(hero1);
+        frame.addKeyListener(controller);
+
         return frame;
     }
 
-    /** Run the game. **/
     public static void main(String[] args) {
-
         new Game();
     }
-    /**
-     * Custom view so we can draw a background image and a simple HUD.
-     * This extends the engine's UserView (so it still renders all bodies).
-     */
+
+    // Custom view so we can draw background + HUD
     private static class GameView extends UserView {
 
         private final Image background;
 
-        // Simple placeholder stats for Milestone 1 HUD (wire these to your GameWorld later)
         private int score = 0;
         private int lives = 3;
 
@@ -103,28 +80,19 @@ public class Game {
             background = new javax.swing.ImageIcon("data/background.png").getImage();
         }
 
-        public void setScore(int score) {
-            this.score = score;
-        }
-
-        public void setLives(int lives) {
-            this.lives = lives;
-        }
-
         @Override
         protected void paintBackground(Graphics2D g) {
-            // Draw the background scaled to the current window size
+            // Stretch background to fit window
             g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
         }
 
         @Override
         protected void paintForeground(Graphics2D g) {
-            // Simple HUD (Milestone 1 requirement)
             g.setFont(new Font("Arial", Font.BOLD, 16));
             g.setColor(Color.WHITE);
+
             g.drawString("Score: " + score, 10, 20);
             g.drawString("Lives: " + lives, 10, 40);
-           // setCentre();
         }
     }
 }

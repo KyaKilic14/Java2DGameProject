@@ -15,6 +15,12 @@ public class summonWizard extends DynamicBody {
     // Hitbox (half-width, half-height) in world units
     private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
 
+    // movement
+    public void moveLeft() { }
+    public void moveRight() { }
+    public void stopMoving() { }
+    public void jump() { }
+
     // --- PLAYER STATS ---
     private int lives;
     private int health;
