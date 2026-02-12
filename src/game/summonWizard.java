@@ -60,4 +60,39 @@ public class summonWizard extends DynamicBody {
     }
 
     // getters and setters go here
+    public int getLives() {
+        return lives;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
+    public float getWalkSpeed() {
+        return walkSpeed;
+    }
+
+    public float getJumpStrength() {
+        return jumpStrength;
+    }
+
+    public boolean canJump() {
+        return canJump;
+    }
+
+    public boolean isInvincible() {
+        return System.currentTimeMillis() < invincibleUntilMs;
+    }
+
+    public Vec2 getSpawnPoint() {
+        return spawnPoint;
+    }
+
+    public Vec2 getLastCheckPoint() {
+        return lastCheckPoint;
+    }
 }
