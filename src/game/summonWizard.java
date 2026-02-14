@@ -6,6 +6,7 @@ import city.cs.engine.DynamicBody;
 import city.cs.engine.World;
 import city.cs.engine.StepEvent;
 import city.cs.engine.StepListener;
+import city.cs.engine.AttachedImage;
 import org.jbox2d.common.Vec2;
 
 /**
@@ -29,6 +30,16 @@ public class summonWizard extends DynamicBody implements StepListener {
 
     /** Sprite image. Height is in world units. */
     private static final BodyImage WIZARD_IMAGE = new BodyImage("data/catWizard.png", 5.0f);
+
+    /** The actual image instance attached to this body (lets us flip/scale it). */
+    private final AttachedImage wizardSprite;
+
+    /** Track which way the wizard is facing so we only flip when direction changes. */
+    private boolean facingRight;
+
+    /** Visual squash/stretch values (1.0 = normal size). */
+    private static final float NORMAL_SPRITE_SCALE = 1.0f;
+    private static final float JUMP_SPRITE_SCALE = 1.08f; // small "pop" on jump
 
 
     // ----------------------------
@@ -81,7 +92,11 @@ public class summonWizard extends DynamicBody implements StepListener {
         world.addStepListener(this);
 
         setPosition(position);               // place the wizard in the world
-        addImage(WIZARD_IMAGE);              // draw the wizard sprite on top
+        // Attach the image and keep the returned instance so we can flip/scale it later.
+        this.wizardSprite = addImage(WIZARD_IMAGE);
+
+        // Default direction: facing right (matches how your sprite was drawn initially).
+        this.facingRight = false;
 
         // ---- initial stats ----
         this.lives = 3;
@@ -89,7 +104,7 @@ public class summonWizard extends DynamicBody implements StepListener {
         this.health = this.maxHealth;
 
         // ---- movement tuning ----
-        this.walkSpeed = 6.0f;               // tweak this to change run speed
+        this.walkSpeed = 8.0f;               // tweak this to change run speed
         this.jumpStrength = 12.0f;           // tweak this to change jump height
 
         // ---- state ----
@@ -143,6 +158,9 @@ public class summonWizard extends DynamicBody implements StepListener {
         Vec2 v = getLinearVelocity();
         setLinearVelocity(new Vec2(v.x, jumpStrength));
 
+        // Small visual effect: slightly scale up the sprite while jumping.
+        wizardSprite.setScale(JUMP_SPRITE_SCALE);
+
         // After we jump, disable jumping until we land again.
         canJump = false;
     }
@@ -154,6 +172,9 @@ public class summonWizard extends DynamicBody implements StepListener {
      */
     public void landed() {
         this.canJump = true;
+
+        // Reset sprite size when we land.
+        wizardSprite.setScale(NORMAL_SPRITE_SCALE);
     }
 
 
@@ -257,6 +278,9 @@ public class summonWizard extends DynamicBody implements StepListener {
         setLinearVelocity(new Vec2(0, 0));
         setAngularVelocity(0);
 
+        // Reset sprite visuals on respawn.
+        wizardSprite.setScale(NORMAL_SPRITE_SCALE);
+
         // After respawn, allow jump again.
         canJump = true;
     }
@@ -266,6 +290,19 @@ public class summonWizard extends DynamicBody implements StepListener {
     public void preStep(StepEvent e) {
         setAngle(0);
         setAngularVelocity(0);
+
+        // Flip the sprite based on current horizontal movement.
+        // Using velocity avoids rapid flip-flopping caused by key repeat.
+        float vx = getLinearVelocity().x;
+        float deadzone = 0.1f; // ignore tiny jitter around 0
+
+        if (vx > deadzone && !facingRight) {
+            wizardSprite.flipHorizontal();
+            facingRight = true;
+        } else if (vx < -deadzone && facingRight) {
+            wizardSprite.flipHorizontal();
+            facingRight = false;
+        }
     }
 
     @Override
