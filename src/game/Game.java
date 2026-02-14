@@ -56,6 +56,8 @@ public class Game {
 
         // Create player
         summonWizard hero1 = new summonWizard(world, new Vec2(6, -3));
+        // attach landing detection, didn't allow hero to jump more than once
+        hero1.addCollisionListener(new LandingListener(hero1));
 
         // Custom view (draws background + HUD)
         GameView view = new GameView(world, 800, 600);
