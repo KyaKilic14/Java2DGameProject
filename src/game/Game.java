@@ -1,6 +1,8 @@
 package game;
 
 import city.cs.engine.*;
+import city.cs.engine.StepEvent;
+import city.cs.engine.StepListener;
 import org.jbox2d.common.Vec2;
 
 import javax.swing.JFrame;
@@ -21,7 +23,7 @@ public class Game {
 
         // 2) Ground (invisible, player walks on this)
         // BoxShape uses HALF sizes (30 wide each side, 0.5 tall each side)
-        Shape shape = new BoxShape(30, 0.5f);
+        Shape shape = new BoxShape(1000, 0.5f);
         StaticBody ground = new StaticBody(world, shape);
         ground.setFillColor(new Color(0,0,0,0));
         ground.setLineColor(new Color(0,0,0,0));
@@ -61,8 +63,10 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
 
         // Custom view (draws background + HUD)
-        GameView view = new GameView(world, 800, 600);
+        GameView view = new GameView(world, hero1, 800, 600);
 
+        // let the view update the camera every physics step
+        world.addStepListener(view);
 
         final JFrame frame = new JFrame("City Game");
         frame.add(view);
@@ -83,22 +87,57 @@ public class Game {
     }
 
     // Custom view so we can draw background + HUD
-    private static class GameView extends UserView {
+    private static class GameView extends UserView implements StepListener {
 
         private final Image background;
+
+        // who the camera follows
+        private final summonWizard hero;
+
+        // keep camera vertical position steady (so the screen doesn't bob when jumping)
+        private final float cameraY = 0.0f;
+
+        // tune this so the background scroll speed feels right
+        private final float pixelsPerMeter = 20.0f;
 
         private int score = 0;
         private int lives = 3;
 
-        public GameView(World world, int width, int height) {
+        public GameView(World world, summonWizard hero, int width, int height) {
             super(world, width, height);
+            this.hero = hero;
             background = new javax.swing.ImageIcon("data/background.png").getImage();
         }
 
         @Override
         protected void paintBackground(Graphics2D g) {
-            // Stretch background to fit window
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+            // Draw a horizontally looping background. The camera follows the hero,
+            // so the world scrolls, and we offset the background using hero.x.
+
+            int imgW = background.getWidth(this);
+            int imgH = background.getHeight(this);
+
+            // image may not be ready the first frame
+            if (imgW <= 0 || imgH <= 0) {
+                return;
+            }
+
+            // scale background to match view height
+            float scale = (float) getHeight() / (float) imgH;
+            int tileW = Math.round(imgW * scale);
+            int tileH = getHeight();
+
+            // hero world X -> pixel shift
+            float heroX = hero.getPosition().x;
+            int shift = (int) (heroX * pixelsPerMeter);
+
+            // safe modulo to keep shift within [0, tileW)
+            shift = ((shift % tileW) + tileW) % tileW;
+
+            // draw enough tiles to cover the screen (usually 3 is enough)
+            for (int x = -shift - tileW; x < getWidth() + tileW; x += tileW) {
+                g.drawImage(background, x, 0, tileW, tileH, this);
+            }
         }
 
         @Override
@@ -108,6 +147,17 @@ public class Game {
 
             g.drawString("Score: " + score, 10, 20);
             g.drawString("Lives: " + lives, 10, 40);
+        }
+
+        @Override
+        public void preStep(StepEvent e) {
+            // not used
+        }
+
+        @Override
+        public void postStep(StepEvent e) {
+            // follow hero horizontally, keep a steady vertical camera position
+            setCentre(new Vec2(hero.getPosition().x, cameraY));
         }
     }
 }
