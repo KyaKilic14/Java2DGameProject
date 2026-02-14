@@ -16,10 +16,33 @@ public class summonWizard extends DynamicBody {
     private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
 
     // movement
-    public void moveLeft() { }
-    public void moveRight() { }
-    public void stopMoving() { }
-    public void jump() { }
+    // We use velocity-based movement for a "Mario-like" feel.
+    // Only the X (horizontal) velocity is changed when walking, so falling/jumping still works.
+    public void moveLeft() {
+        Vec2 v = getLinearVelocity();
+        setLinearVelocity(new Vec2(-walkSpeed, v.y));
+    }
+
+    public void moveRight() {
+        Vec2 v = getLinearVelocity();
+        setLinearVelocity(new Vec2(walkSpeed, v.y));
+    }
+
+    public void stopMoving() {
+        Vec2 v = getLinearVelocity();
+        setLinearVelocity(new Vec2(0, v.y));
+    }
+
+    // Jump: for now this allows jumping whenever canJump is true.
+    // You'll set canJump=true when the player touches the ground/platform via a collision listener.
+    public void jump() {
+        if (!canJump) {
+            return;
+        }
+        Vec2 v = getLinearVelocity();
+        setLinearVelocity(new Vec2(v.x, jumpStrength));
+        canJump = false;
+    }
 
     // --- PLAYER STATS ---
     private int lives;
@@ -57,7 +80,7 @@ public class summonWizard extends DynamicBody {
         this.jumpStrength = 12.0f;  // tune later
 
         // ---- state ----
-        this.canJump = false;
+        this.canJump = true;
         this.invincibleUntilMs = 0;
 
         // ---- spawn / checkpoint ----
