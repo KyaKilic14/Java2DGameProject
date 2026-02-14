@@ -17,13 +17,13 @@ public class PlayerController extends KeyAdapter {
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
         System.out.println("Key pressed: " + e.getKeyCode());
-        if (code == KeyEvent.VK_A) {
+        if (code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT) {
             leftHeld = true;
             player.moveLeft();
-        } else if (code == KeyEvent.VK_D) {
+        } else if (code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT) {
             rightHeld = true;
             player.moveRight();
-        } else if (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_W) {
+        } else if (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
             player.jump();
         }
     }
@@ -32,8 +32,8 @@ public class PlayerController extends KeyAdapter {
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
 
-        if (code == KeyEvent.VK_A) leftHeld = false;
-        if (code == KeyEvent.VK_D) rightHeld = false;
+        if (code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT) leftHeld = false;
+        if (code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT) rightHeld = false;
 
         if (leftHeld && !rightHeld) player.moveLeft();
         else if (rightHeld && !leftHeld) player.moveRight();
