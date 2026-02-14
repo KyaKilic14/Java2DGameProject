@@ -16,10 +16,15 @@ public class Game {
         // 1) Create physics world
         World world = new World();
 
+        // gravity multiplier change
+        world.setGravity(20f); // stronger gravity (more negative = stronger pull down)
+
         // 2) Ground (invisible, player walks on this)
         // BoxShape uses HALF sizes (30 wide each side, 0.5 tall each side)
-        Shape shape = new BoxShape(30, 0.0f);
+        Shape shape = new BoxShape(30, 0.5f);
         StaticBody ground = new StaticBody(world, shape);
+        ground.setFillColor(new Color(0,0,0,0));
+        ground.setLineColor(new Color(0,0,0,0));
         ground.setPosition(new Vec2(0f, -7.0f));
 
         // 3) Add bush obstacle using custom class
@@ -50,7 +55,7 @@ public class Game {
     private static JFrame getJFrame(World world) {
 
         // Create player
-        summonWizard hero1 = new summonWizard(world, new Vec2(6, -5));
+        summonWizard hero1 = new summonWizard(world, new Vec2(6, -3));
 
         // Custom view (draws background + HUD)
         GameView view = new GameView(world, 800, 600);

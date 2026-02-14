@@ -8,87 +8,154 @@ import org.jbox2d.common.Vec2;
 
 /**
  * Reusable cat-wizard player character.
- * This is a dynamic physics body (it can move, collide, and respond to gravity).
+ *
+ * IMPORTANT IDEA:
+ * - The IMAGE is just what you see.
+ * - The SHAPE is what collides (the hitbox).
+ *
+ * This class stores player stats (lives/health), movement tuning (walkSpeed/jumpStrength),
+ * and provides movement methods that the PlayerController calls.
  */
 public class summonWizard extends DynamicBody {
 
-    // Hitbox (half-width, half-height) in world units
+    // ----------------------------
+    //  HITBOX + VISUALS
+    // ----------------------------
+
+    /** Hitbox (half-width, half-height) in world units (metres). */
     private static final BoxShape WIZARD_SHAPE = new BoxShape(1.0f, 2.0f);
 
-    // movement
-    // We use velocity-based movement for a "Mario-like" feel.
-    // Only the X (horizontal) velocity is changed when walking, so falling/jumping still works.
+    /** Sprite image. Height is in world units. */
+    private static final BodyImage WIZARD_IMAGE = new BodyImage("data/catWizard.png", 5.0f);
+
+
+    // ----------------------------
+    //  PLAYER STATS
+    // ----------------------------
+
+    private int lives;
+    private int health;
+    private int maxHealth;
+
+
+    // ----------------------------
+    //  MOVEMENT TUNING
+    // ----------------------------
+
+    /** How fast the wizard moves left/right (world units per second-ish). */
+    private float walkSpeed;
+
+    /** Upward velocity applied when jumping. Bigger = higher jump. */
+    private float jumpStrength;
+
+
+    // ----------------------------
+    //  STATE FLAGS
+    // ----------------------------
+
+    /** If true, the wizard is allowed to jump. You should set this true when landing. */
+    private boolean canJump;
+
+    /** Invincibility timer: while current time < invincibleUntilMs, damage is ignored. */
+    private long invincibleUntilMs;
+
+
+    // ----------------------------
+    //  SPAWN / CHECKPOINT
+    // ----------------------------
+
+    private Vec2 spawnPoint;
+    private Vec2 lastCheckPoint;
+
+
+    // ----------------------------
+    //  CONSTRUCTOR
+    // ----------------------------
+
+    public summonWizard(World world, Vec2 position) {
+        super(world, WIZARD_SHAPE);          // create a DynamicBody with our hitbox
+
+        setPosition(position);               // place the wizard in the world
+        addImage(WIZARD_IMAGE);              // draw the wizard sprite on top
+
+        // ---- initial stats ----
+        this.lives = 3;
+        this.maxHealth = 100;
+        this.health = this.maxHealth;
+
+        // ---- movement tuning ----
+        this.walkSpeed = 6.0f;               // tweak this to change run speed
+        this.jumpStrength = 12.0f;           // tweak this to change jump height
+
+        // ---- state ----
+        // We set this true initially so you can test jumping.
+        // Later, for a proper platformer, you should set canJump using a collision listener
+        // (true when you touch ground/platform; false when you jump).
+        this.canJump = true;
+        this.invincibleUntilMs = 0;
+
+        // ---- spawn / checkpoint ----
+        // Store copies (Vec2 is mutable, so we avoid sharing references).
+        this.spawnPoint = new Vec2(position.x, position.y);
+        this.lastCheckPoint = new Vec2(position.x, position.y);
+    }
+
+
+    // ----------------------------
+    //  MOVEMENT (called by PlayerController)
+    // ----------------------------
+
+    /** Move left by setting horizontal velocity to -walkSpeed (keeps current vertical velocity). */
     public void moveLeft() {
         Vec2 v = getLinearVelocity();
         setLinearVelocity(new Vec2(-walkSpeed, v.y));
     }
 
+    /** Move right by setting horizontal velocity to +walkSpeed (keeps current vertical velocity). */
     public void moveRight() {
         Vec2 v = getLinearVelocity();
         setLinearVelocity(new Vec2(walkSpeed, v.y));
     }
 
+    /** Stop horizontal movement but keep vertical movement (so falling/jumping still works). */
     public void stopMoving() {
         Vec2 v = getLinearVelocity();
         setLinearVelocity(new Vec2(0, v.y));
     }
 
-    // Jump: for now this allows jumping whenever canJump is true.
-    // You'll set canJump=true when the player touches the ground/platform via a collision listener.
+    /**
+     * Jump by setting upward velocity.
+     *
+     * Why canJump?
+     * - Without it, holding W/Space or key-repeat can cause "rocket" jumps.
+     * - Proper behaviour is: canJump becomes true when you LAND, and becomes false when you JUMP.
+     */
     public void jump() {
         if (!canJump) {
             return;
         }
+
         Vec2 v = getLinearVelocity();
         setLinearVelocity(new Vec2(v.x, jumpStrength));
+
+        // After we jump, disable jumping until we land again.
         canJump = false;
     }
 
-    // --- PLAYER STATS ---
-    private int lives;
-    private int health;
-    private int maxHealth;
-
-    // --- MOVEMENT ---
-    private float walkSpeed;
-    private float jumpStrength;
-
-    // --- STATE FLAGS ---
-    private boolean canJump;
-    private long invincibleUntilMs;
-
-    // --- SPAWN / RESPAWN ---
-    private Vec2 spawnPoint;
-    private Vec2 lastCheckPoint;
-
-    public summonWizard(World world, Vec2 position) {
-        super(world, WIZARD_SHAPE);
-
-        // physics + visuals
-        setPosition(position);
-        addImage(new BodyImage("data/catWizard.png", 5.0f));
-
-        // ---- initialise stats ----
-        this.lives = 3;
-
-        // health system (optional, but you declared it)
-        this.maxHealth = 100;
-        this.health = this.maxHealth;
-
-        // ---- movement tuning ----
-        this.walkSpeed = 6.0f;      // tune later
-        this.jumpStrength = 12.0f;  // tune later
-
-        // ---- state ----
+    /**
+     * Call this when the wizard lands on the ground/platform.
+     *
+     * You will typically call this from a CollisionListener attached to the wizard.
+     */
+    public void landed() {
         this.canJump = true;
-        this.invincibleUntilMs = 0;
-
-        // ---- spawn / checkpoint ----
-        this.spawnPoint = new Vec2(position.x, position.y);
-        this.lastCheckPoint = new Vec2(position.x, position.y);
     }
 
-    // getters and setters go here
+
+    // ----------------------------
+    //  GETTERS
+    // ----------------------------
+
     public int getLives() {
         return lives;
     }
@@ -124,7 +191,12 @@ public class summonWizard extends DynamicBody {
     public Vec2 getLastCheckPoint() {
         return lastCheckPoint;
     }
-    // setters
+
+
+    // ----------------------------
+    //  SETTERS
+    // ----------------------------
+
     public void setWalkSpeed(float walkSpeed) {
         this.walkSpeed = walkSpeed;
     }
@@ -145,31 +217,42 @@ public class summonWizard extends DynamicBody {
         this.canJump = canJump;
     }
 
-    //---------------------------------------------------
 
-    // sub procedure to make the character take damage
+    // ----------------------------
+    //  DAMAGE + RESPAWN
+    // ----------------------------
+
+    /**
+     * Reduce health by the given amount.
+     * Uses a short invincibility window so you don't lose all health instantly while touching a hazard.
+     */
     public void takeDamage(int amount) {
-        if (isInvincible()) return;
+        if (isInvincible()) {
+            return;
+        }
 
         health -= amount;
 
-        invincibleUntilMs = System.currentTimeMillis() + 1000; // delay on invincibility milliseconds
+        // 1 second invincibility after taking damage
+        invincibleUntilMs = System.currentTimeMillis() + 1000;
 
         if (health <= 0) {
-            lives--; // lives is reduced by 1
-            health = maxHealth; // health is restored in preparation for respawn
-            // need a die procedure & animation
-            // need a respawn procedure and animation
-            // to do: respawn here
+            lives--;               // lose a life
+            health = maxHealth;    // restore health for the next life
+            // You can call respawn() here once you have a death animation / delay.
         }
     }
 
-    //respawn
-
+    /**
+     * Teleport the wizard back to the spawn point and stop movement.
+     * Also re-enables jumping so the player isn't stuck after respawn.
+     */
     public void respawn() {
-        setPosition(new Vec2(spawnPoint.x, spawnPoint.y));// sets spawn point, last checkpoint eventually
-        setLinearVelocity(new Vec2(0, 0)); // makes the character still
+        setPosition(new Vec2(spawnPoint.x, spawnPoint.y));
+        setLinearVelocity(new Vec2(0, 0));
         setAngularVelocity(0);
-        canJump = false;
+
+        // After respawn, allow jump again.
+        canJump = true;
     }
 }
