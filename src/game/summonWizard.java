@@ -4,6 +4,8 @@ import city.cs.engine.BodyImage;
 import city.cs.engine.BoxShape;
 import city.cs.engine.DynamicBody;
 import city.cs.engine.World;
+import city.cs.engine.StepEvent;
+import city.cs.engine.StepListener;
 import org.jbox2d.common.Vec2;
 
 /**
@@ -16,7 +18,7 @@ import org.jbox2d.common.Vec2;
  * This class stores player stats (lives/health), movement tuning (walkSpeed/jumpStrength),
  * and provides movement methods that the PlayerController calls.
  */
-public class summonWizard extends DynamicBody {
+public class summonWizard extends DynamicBody implements StepListener {
 
     // ----------------------------
     //  HITBOX + VISUALS
@@ -74,6 +76,9 @@ public class summonWizard extends DynamicBody {
 
     public summonWizard(World world, Vec2 position) {
         super(world, WIZARD_SHAPE);          // create a DynamicBody with our hitbox
+        // This version of the engine doesn't expose a simple "fixed rotation" toggle.
+        // So we register as a StepListener and force the angle to 0 every step.
+        world.addStepListener(this);
 
         setPosition(position);               // place the wizard in the world
         addImage(WIZARD_IMAGE);              // draw the wizard sprite on top
@@ -254,5 +259,17 @@ public class summonWizard extends DynamicBody {
 
         // After respawn, allow jump again.
         canJump = true;
+    }
+
+    // Called before each physics step. We keep the wizard upright here.
+    @Override
+    public void preStep(StepEvent e) {
+        setAngle(0);
+        setAngularVelocity(0);
+    }
+
+    @Override
+    public void postStep(StepEvent e) {
+        // not used
     }
 }
