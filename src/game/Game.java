@@ -28,7 +28,8 @@ public class Game {
         ground.setPosition(new Vec2(0f, -7.0f));
 
         // 3) Add bush obstacle using custom class
-        new spikeBush(world, new Vec2(0f, -5.0f));
+        spikeBush bush1 = new spikeBush(world, new Vec2(-4f, -5.0f));
+        spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
 
         // 4) Build window + player + view
         final JFrame frame = getJFrame(world);

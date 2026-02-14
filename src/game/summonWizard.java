@@ -105,7 +105,7 @@ public class summonWizard extends DynamicBody implements StepListener {
 
         // ---- movement tuning ----
         this.walkSpeed = 8.0f;               // tweak this to change run speed
-        this.jumpStrength = 12.0f;           // tweak this to change jump height
+        this.jumpStrength = 15.0f;           // tweak this to change jump height
 
         // ---- state ----
         // We set this true initially so you can test jumping.
