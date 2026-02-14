@@ -67,7 +67,7 @@ public class PolygonEditor extends JPanel
     private int currentVertex;
 
     private ImageIcon icon;
-    /** height of the the icon in the world (in metres) */
+    /** height of the icon in the world (in metres) */
     private float boxHeight;
     private int powerOf10;
 
