@@ -33,6 +33,9 @@ public class Game {
         spikeBush bush1 = new spikeBush(world, new Vec2(-4f, -5.0f));
         spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
 
+        // coin test
+        new Coin(world, new Vec2(7, -2));
+
         // 4) Build window + player + view
         final JFrame frame = getJFrame(world);
 
@@ -61,6 +64,7 @@ public class Game {
         summonWizard hero1 = new summonWizard(world, new Vec2(6, -3));
         // attach landing detection, didn't allow hero to jump more than once
         hero1.addCollisionListener(new LandingListener(hero1));
+        hero1.addCollisionListener(new ConsumablePickup(hero1));
 
         // Custom view (draws background + HUD)
         GameView view = new GameView(world, hero1, 800, 600);
@@ -145,7 +149,7 @@ public class Game {
             g.setFont(new Font("Arial", Font.BOLD, 16));
             g.setColor(Color.WHITE);
 
-            g.drawString("Score: " + score, 10, 20);
+            g.drawString("Score: " + hero.getScore(), 10, 20);
             g.drawString("Lives: " + lives, 10, 40);
         }
 

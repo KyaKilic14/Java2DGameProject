@@ -49,6 +49,7 @@ public class summonWizard extends DynamicBody implements StepListener {
     private int lives;
     private int health;
     private int maxHealth;
+    private int score;
 
 
     // ----------------------------
@@ -218,6 +219,10 @@ public class summonWizard extends DynamicBody implements StepListener {
         return lastCheckPoint;
     }
 
+    public int getScore() {
+        return score;
+    }
+
 
     // ----------------------------
     //  SETTERS
@@ -241,6 +246,10 @@ public class summonWizard extends DynamicBody implements StepListener {
 
     public void setCanJump(boolean canJump) {
         this.canJump = canJump;
+    }
+
+    public void addScore(int amount) {
+        this.score += amount;
     }
 
 
