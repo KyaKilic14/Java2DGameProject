@@ -65,6 +65,7 @@ public class Game {
         // attach landing detection, didn't allow hero to jump more than once
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
+        hero1.addCollisionListener(new BushDamageListener(hero1));
 
         // Custom view (draws background + HUD)
         GameView view = new GameView(world, hero1, 800, 600);
@@ -152,6 +153,32 @@ public class Game {
 
             g.drawString("Score: " + hero.getScore(), 10, 20);
             g.drawString("Lives: " + lives, 10, 40);
+
+            // simple health bar -------------------
+            int barX = 10;
+            int barY = 60;
+            int barW = 160;
+            int barH = 12;
+
+            // background box
+            g.setColor(new Color(0, 0, 0, 160));
+            g.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
+
+            // health fraction
+            float hp = hero.getHealth();
+            float maxHp = hero.getMaxHealth();
+            float frac = (maxHp <= 0) ? 0 : (hp / maxHp);
+            if (frac < 0) frac = 0;
+            if (frac > 1) frac = 1;
+
+            // filled portion
+            g.setColor(Color.GREEN);
+            g.fillRect(barX, barY, (int) (barW * frac), barH);
+
+            // outline
+            g.setColor(Color.WHITE);
+            g.drawRect(barX, barY, barW, barH);
+            g.drawString("HP", barX + barW + 10, barY + barH);
         }
 
         @Override

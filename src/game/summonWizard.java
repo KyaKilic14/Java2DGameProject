@@ -262,7 +262,9 @@ public class summonWizard extends DynamicBody implements StepListener {
      * Uses a short invincibility window so you don't lose all health instantly while touching a hazard.
      */
     public void takeDamage(int amount) {
-        if (isInvincible()) {
+
+        // stops health draining instantly if you keep touching the bush
+        if (System.currentTimeMillis() < invincibleUntilMs) {
             return;
         }
 
@@ -271,10 +273,11 @@ public class summonWizard extends DynamicBody implements StepListener {
         // 1 second invincibility after taking damage
         invincibleUntilMs = System.currentTimeMillis() + 1000;
 
+        // if health is gone, lose a life and respawn
         if (health <= 0) {
-            lives--;               // lose a life
-            health = maxHealth;    // restore health for the next life
-            // You can call respawn() here once you have a death animation / delay.
+            lives--;
+            health = maxHealth;
+            respawn();
         }
     }
 

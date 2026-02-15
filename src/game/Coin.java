@@ -7,7 +7,7 @@ import org.jbox2d.common.Vec2;
 
 public class Coin extends Consumable { // basically inherits consumable
 
-    private static final Shape COIN_SHAPE = new CircleShape(0.5f);
+    private static final Shape COIN_SHAPE = new CircleShape(0.7f);
 
     public Coin(World world, Vec2 position) {
 
