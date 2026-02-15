@@ -34,7 +34,7 @@ public class Game {
         spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
 
         // coin test
-        new Coin(world, new Vec2(7, -2));
+        new Coin(world, new Vec2(-10, -1));
 
         // 4) Build window + player + view
         final JFrame frame = getJFrame(world);
@@ -86,6 +86,7 @@ public class Game {
         return frame;
     }
 
+    // ____ MAIN ____
     public static void main(String[] args) {
         new Game();
     }
