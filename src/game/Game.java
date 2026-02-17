@@ -13,6 +13,10 @@ import java.awt.Image;
 
 public class Game {
 
+    private RespawnOverlay respawnOverlay;
+    private boolean waitingToRespawn = false;
+    private GameView view;
+
     public Game() {
 
         // 1) Create physics world
@@ -32,7 +36,6 @@ public class Game {
         // 3) Add bush obstacle using custom class
         spikeBush bush1 = new spikeBush(world, new Vec2(-4f, -5.0f));
         spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
-
         // coin test
         new Coin(world, new Vec2(-10, -1));
 
@@ -45,10 +48,10 @@ public class Game {
         frame.pack();
         frame.setVisible(true);
 
-        // Important for WASD to work
-        frame.setFocusable(true);
-        frame.requestFocus();
-        frame.requestFocusInWindow();
+        // Focus the view so KeyListener receives WASD/arrow keys
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
 
         // Debug viewer shows hitboxes (useful while developing)
         JFrame debugView = new DebugViewer(world, 500, 500);
@@ -58,7 +61,7 @@ public class Game {
     }
 
     // Creates the window and attaches the player + controller
-    private static JFrame getJFrame(World world) {
+    private JFrame getJFrame(World world) {
 
         // Create player
         summonWizard hero1 = new summonWizard(world, new Vec2(6, -3));
@@ -66,9 +69,14 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
         hero1.addCollisionListener(new BushDamageListener(hero1));
+        hero1.setOnDeath(() -> {
+            // Pause physics and show the respawn UI
+            world.stop();
+            showRespawnScreen();
+        });
 
         // Custom view (draws background + HUD)
-        GameView view = new GameView(world, hero1, 800, 600);
+        view = new GameView(world, hero1, 800, 600);
 
         // let the view update the camera every physics step
         world.addStepListener(view);
@@ -76,15 +84,41 @@ public class Game {
         final JFrame frame = new JFrame("City Game");
         frame.add(view);
 
+        respawnOverlay = new RespawnOverlay(() -> {
+            hideRespawnScreen();
+            hero1.respawn();          // your existing respawn method
+            waitingToRespawn = false;
+            world.start();            // resume physics
+            if (view != null) {
+                view.requestFocusInWindow();
+            }
+        });
+        // Don't let the overlay steal keyboard focus unless it's actually visible
+        respawnOverlay.setFocusable(false);
+        // set overlay as the glass pane (draws above everything)
+        frame.setGlassPane(respawnOverlay);
+        respawnOverlay.setVisible(false);
+
+
         // Connect keyboard to player
         PlayerController controller = new PlayerController(hero1);
-        frame.addKeyListener(controller);
 
+        // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);
         view.setFocusable(true);
-        view.requestFocusInWindow();
+        // focus is requested again after frame becomes visible (in the constructor)
 
         return frame;
+    }
+
+    private void showRespawnScreen() {
+        waitingToRespawn = true;
+        respawnOverlay.setVisible(true);
+        respawnOverlay.focusButton();
+    }
+
+    private void hideRespawnScreen() {
+        respawnOverlay.setVisible(false);
     }
 
     // ____ MAIN ____
@@ -105,9 +139,6 @@ public class Game {
 
         // tune this so the background scroll speed feels right
         private final float pixelsPerMeter = 20.0f;
-
-        private int score = 0;
-        private int lives = 3;
 
         public GameView(World world, summonWizard hero, int width, int height) {
             super(world, width, height);
@@ -152,7 +183,7 @@ public class Game {
             g.setColor(Color.WHITE);
 
             g.drawString("Score: " + hero.getScore(), 10, 20);
-            g.drawString("Lives: " + lives, 10, 40);
+            g.drawString("Lives: " + hero.getLives(), 10, 40);
 
             // simple health bar -------------------
             int barX = 10;

@@ -80,6 +80,7 @@ public class summonWizard extends DynamicBody implements StepListener {
 
     private Vec2 spawnPoint;
     private Vec2 lastCheckPoint;
+    private Runnable onDeath;
 
 
     // ----------------------------
@@ -273,11 +274,18 @@ public class summonWizard extends DynamicBody implements StepListener {
         // 1 second invincibility after taking damage
         invincibleUntilMs = System.currentTimeMillis() + 1000;
 
-        // if health is gone, lose a life and respawn
+        // if health is gone, lose a life and trigger death handling
         if (health <= 0) {
             lives--;
             health = maxHealth;
-            respawn();
+
+            // If Game has registered a death callback, let Game decide what happens
+            // (e.g. pause world + show respawn screen). Otherwise just respawn instantly.
+            if (onDeath != null) {
+                onDeath.run();
+            } else {
+                respawn();
+            }
         }
     }
 
@@ -320,5 +328,9 @@ public class summonWizard extends DynamicBody implements StepListener {
     @Override
     public void postStep(StepEvent e) {
         // not used
+    }
+
+    public void setOnDeath(Runnable onDeath) {
+        this.onDeath = onDeath;
     }
 }
