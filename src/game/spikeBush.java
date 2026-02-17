@@ -1,4 +1,3 @@
-
 package game;
 
 import city.cs.engine.BodyImage;
