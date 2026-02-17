@@ -38,6 +38,8 @@ public class Game {
         spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
         // coin test
         new Coin(world, new Vec2(-10, -1));
+        // PORTAL TEST
+        new Portal(world, new Vec2(18f, -4.5f));
 
         // 4) Build window + player + view
         final JFrame frame = getJFrame(world);
@@ -69,6 +71,7 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
         hero1.addCollisionListener(new BushDamageListener(hero1));
+        hero1.addCollisionListener(new PortalListener(world, () -> view.setLevelComplete(true)));
         hero1.setOnDeath(() -> {
             // Pause physics and show the respawn UI
             world.stop();
@@ -140,6 +143,9 @@ public class Game {
         // tune this so the background scroll speed feels right
         private final float pixelsPerMeter = 20.0f;
 
+        // flag for is the level is complete
+        private boolean levelComplete = false;
+
         public GameView(World world, summonWizard hero, int width, int height) {
             super(world, width, height);
             this.hero = hero;
@@ -210,6 +216,13 @@ public class Game {
             g.setColor(Color.WHITE);
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
+
+            // COMPLETE LEVEL ANIMATION
+            if (levelComplete) {
+                g.setFont(new Font("Arial", Font.BOLD, 28));
+                g.setColor(Color.YELLOW);
+                g.drawString("LEVEL COMPLETE!", getWidth() / 2 - 120, 90);
+            }
         }
 
         @Override
@@ -221,6 +234,11 @@ public class Game {
         public void postStep(StepEvent e) {
             // follow hero horizontally, keep a steady vertical camera position
             setCentre(new Vec2(hero.getPosition().x, cameraY));
+        }
+
+        //SETTER
+        public void setLevelComplete(boolean levelComplete) {
+            this.levelComplete = levelComplete;
         }
     }
 }
