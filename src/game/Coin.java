@@ -18,6 +18,7 @@ public class Coin extends Consumable { // basically inherits consumable
         // abilityType = null
 
         super(world, COIN_SHAPE, position, 1, false, null);
+
         addImage(COIN_IMAGE);
     }
 }

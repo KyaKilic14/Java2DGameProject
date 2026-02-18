@@ -15,7 +15,9 @@ public class Game {
 
     private RespawnOverlay respawnOverlay;
     private boolean waitingToRespawn = false;
+    private LevelCompleteOverlay levelCompleteOverlay;
     private GameView view;
+    private JFrame frame;
 
     public Game() {
 
@@ -33,16 +35,11 @@ public class Game {
         ground.setLineColor(new Color(0,0,0,0));
         ground.setPosition(new Vec2(0f, -7.0f));
 
-        // 3) Add bush obstacle using custom class
-        spikeBush bush1 = new spikeBush(world, new Vec2(-4f, -5.0f));
-        spikeBush bush2 = new spikeBush(world, new Vec2(4f, -5.0f));
-        // coin test
-        new Coin(world, new Vec2(-10, -1));
-        // PORTAL TEST
-        new Portal(world, new Vec2(18f, -4.5f));
+        // 3) Build the level (kept in BuildLevel.java)
+        BuildLevel.buildLevel(world);
 
         // 4) Build window + player + view
-        final JFrame frame = getJFrame(world);
+        frame = getJFrame(world);
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationByPlatform(true);
@@ -71,12 +68,20 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
         hero1.addCollisionListener(new BushDamageListener(hero1));
-        hero1.addCollisionListener(new PortalListener(world, () -> view.setLevelComplete(true)));
+
         hero1.setOnDeath(() -> {
             // Pause physics and show the respawn UI
             world.stop();
             showRespawnScreen();
         });
+
+        hero1.addCollisionListener(new PortalListener(world, () -> {
+            world.stop();
+            showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
+        }));
+
+
+        //--------------------------------------------------------
 
         // Custom view (draws background + HUD)
         view = new GameView(world, hero1, 800, 600);
@@ -96,11 +101,17 @@ public class Game {
                 view.requestFocusInWindow();
             }
         });
+        levelCompleteOverlay = new LevelCompleteOverlay(() -> {
+            // TODO: load next level later
+//            frame.setGlassPane(levelCompleteOverlay);
+//            levelCompleteOverlay.setVisible(true);
+        });
+        levelCompleteOverlay.setFocusable(false);
         // Don't let the overlay steal keyboard focus unless it's actually visible
         respawnOverlay.setFocusable(false);
-        // set overlay as the glass pane (draws above everything)
-        frame.setGlassPane(respawnOverlay);
+        // start hidden
         respawnOverlay.setVisible(false);
+        levelCompleteOverlay.setVisible(false);
 
 
         // Connect keyboard to player
@@ -116,12 +127,38 @@ public class Game {
 
     private void showRespawnScreen() {
         waitingToRespawn = true;
+
+        if (frame != null) {
+            frame.setGlassPane(respawnOverlay);
+        }
+
         respawnOverlay.setVisible(true);
         respawnOverlay.focusButton();
     }
 
     private void hideRespawnScreen() {
         respawnOverlay.setVisible(false);
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
+    }
+
+    private void showLevelCompleteScreen(int score, int lives) {
+        levelCompleteOverlay.setStats(score, lives);
+
+        if (frame != null) {
+            frame.setGlassPane(levelCompleteOverlay);
+        }
+
+        levelCompleteOverlay.setVisible(true);
+        levelCompleteOverlay.focusButton();
+    }
+
+    private void hideLevelCompleteScreen() {
+        levelCompleteOverlay.setVisible(false);
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
     }
 
     // ____ MAIN ____
@@ -217,12 +254,7 @@ public class Game {
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
 
-            // COMPLETE LEVEL ANIMATION
-            if (levelComplete) {
-                g.setFont(new Font("Arial", Font.BOLD, 28));
-                g.setColor(Color.YELLOW);
-                g.drawString("LEVEL COMPLETE!", getWidth() / 2 - 120, 90);
-            }
+
         }
 
         @Override

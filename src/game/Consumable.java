@@ -9,7 +9,7 @@ public class Consumable extends StaticBody {
     //  CONFIGURATION
     // ----------------------------
 
-    // to be used when classes extend the Consumable class
+    // to be used when classes
     private int scoreValue;          // how many points it gives
     private boolean grantsAbility;   // does it give a power?
     private String abilityType;      // optional ability name

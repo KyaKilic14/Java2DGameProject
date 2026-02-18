@@ -1,0 +1,127 @@
+package game;
+
+import city.cs.engine.*;
+import org.jbox2d.common.Vec2;
+
+/**
+ * Level builder helper.
+ * Keeps all the level layout code in one place so Game.java stays clean.
+ */
+public class BuildLevel {
+
+    /** Build the current level into the given world. */
+    public static void buildLevel(World world) {
+
+        // SECTION 1: intro (lots of breathing room)
+        // Higher coins so you have to jump a bit to collect
+        coinLine(world, -55f, -0.6f, 6, 2.0f);
+
+        // SECTION 2: first forced jump (3 bushes under a higher platform)
+        // long run-up -> hazard cluster -> reward platform
+        new spikeBush(world, new Vec2(-28f, -5.0f));
+        new spikeBush(world, new Vec2(-25f, -5.0f));
+        new spikeBush(world, new Vec2(-22f, -5.0f));
+
+        makePlatform(world, -18f, -1.7f, 4.2f, 0.35f);     // long platform
+        coinArc(world, -18f, -1.0f);
+
+        // SECTION 3: mixed platform heights (still only 1 level above ground)
+        // short platform a bit lower
+        new spikeBush(world, new Vec2(2f, -5.0f));
+        makePlatform(world, 10f, -2.1f, 2.8f, 0.35f);
+        coinLine(world, 7.5f, -0.7f, 4, 1.8f);
+
+        // longer platform a bit higher + bush trio underneath
+        new spikeBush(world, new Vec2(24f, -5.0f));
+        new spikeBush(world, new Vec2(27f, -5.0f));
+        new spikeBush(world, new Vec2(30f, -5.0f));
+        makePlatform(world, 34f, -1.5f, 4.8f, 0.35f);
+        coinArc(world, 34f, -0.9f);
+
+        // "small spikes" on the platform (TEMP: using spikeBush placed higher)
+        // Later: replace these with a dedicated SmallSpike class + smaller image
+        // stretched down so they visually connect toward the floor
+        new spikeBush(world, new Vec2(32.5f, -5.0f));
+        new spikeBush(world, new Vec2(36.5f, -5.0f));
+
+        // SECTION 3B: staggered platforms (stairs) + coins
+        // simple staircase going up (still not a full "second floor")
+        makePlatform(world, 44f, -2.4f, 2.2f, 0.35f);
+        coinLine(world, 42.5f, -1.4f, 2, 1.2f);
+
+        makePlatform(world, 52f, -2.0f, 2.2f, 0.35f);
+        coinLine(world, 50.5f, -1.0f, 2, 1.2f);
+
+        makePlatform(world, 60f, -1.6f, 2.2f, 0.35f);
+        coinLine(world, 58.5f, -0.6f, 2, 1.2f);
+
+        makePlatform(world, 68f, -1.2f, 2.2f, 0.35f);
+        coinLine(world, 66.5f, -0.2f, 2, 1.2f);
+
+        // SECTION 4: pipe zone (more pipes, different sizes)
+        makePipe(world, 60f, -3.6f, 2.0f, 3.2f);  // big pipe
+        makePipe(world, 72f, -4.2f, 1.6f, 2.6f);  // medium pipe
+        makePipe(world, 82f, -4.7f, 1.2f, 2.1f);  // small pipe
+
+        // bushes between pipes to punish sloppy landings
+        new spikeBush(world, new Vec2(66f, -5.0f));
+        new spikeBush(world, new Vec2(77f, -5.0f));
+
+        // reward platform after pipe run
+        makePlatform(world, 94f, -1.7f, 4.2f, 0.35f);
+        coinLine(world, 90f, -0.6f, 6, 1.7f);
+
+        // extra "small spikes" on the reward platform (TEMP)
+        // stretched down so it doesn't float through the platform
+        new spikeBush(world, new Vec2(92f, -5.0f));
+
+        // SECTION 5: final stretch (more open, varied platform lengths)
+        new spikeBush(world, new Vec2(118f, -5.0f));
+        makePlatform(world, 128f, -2.0f, 3.0f, 0.35f);
+
+        new spikeBush(world, new Vec2(144f, -5.0f));
+        new spikeBush(world, new Vec2(147f, -5.0f));
+        new spikeBush(world, new Vec2(150f, -5.0f));
+        makePlatform(world, 156f, -1.6f, 5.2f, 0.35f);     // long final platform
+        coinArc(world, 156f, -1.0f);
+
+        // PORTAL (far off-screen so the player discovers it by walking)
+        new Portal(world, new Vec2(190f, -4.5f));
+    }
+
+    // --------------------
+    // Helpers (private)
+    // --------------------
+
+    // simple rectangle platform (static)
+    private static StaticBody makePlatform(World world, float x, float y, float halfW, float halfH) {
+        Shape s = new BoxShape(halfW, halfH);
+        StaticBody p = new StaticBody(world, s);
+        p.setPosition(new Vec2(x, y));
+        return p;
+    }
+
+    // simple pipe (tall rectangle)
+    private static StaticBody makePipe(World world, float x, float y, float halfW, float halfH) {
+        Shape s = new BoxShape(halfW, halfH);
+        StaticBody pipe = new StaticBody(world, s);
+        pipe.setPosition(new Vec2(x, y));
+        return pipe;
+    }
+
+    // quick coin line (horizontal)
+    private static void coinLine(World world, float startX, float y, int count, float spacing) {
+        for (int i = 0; i < count; i++) {
+            new Coin(world, new Vec2(startX + i * spacing, y));
+        }
+    }
+
+    // simple 5-coin arc (reward jump)
+    private static void coinArc(World world, float centerX, float baseY) {
+        new Coin(world, new Vec2(centerX - 2f, baseY + 0.5f));
+        new Coin(world, new Vec2(centerX - 1f, baseY + 1.2f));
+        new Coin(world, new Vec2(centerX,       baseY + 1.6f));
+        new Coin(world, new Vec2(centerX + 1f, baseY + 1.2f));
+        new Coin(world, new Vec2(centerX + 2f, baseY + 0.5f));
+    }
+}
