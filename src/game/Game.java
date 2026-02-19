@@ -116,6 +116,7 @@ public class Game {
 
         // Connect keyboard to player
         PlayerController controller = new PlayerController(hero1);
+        world.addStepListener(controller);
 
         // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);
