@@ -60,7 +60,7 @@ public class BuildLevel {
         coinLine(world, 66.5f, -0.2f, 2, 1.2f);
 
         // SECTION 4: pipe zone (more pipes, different sizes)
-        makePipe(world, 60f, -3.6f, 2.0f, 3.2f);  // big pipe
+        makePipe(world, 60f, -3.6f, 2.0f, 3.2f);  // big pipes
         makePipe(world, 72f, -4.2f, 1.6f, 2.6f);  // medium pipe
         makePipe(world, 82f, -4.7f, 1.2f, 2.1f);  // small pipe
 
