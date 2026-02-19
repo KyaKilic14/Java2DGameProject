@@ -2,6 +2,7 @@ package game;
 
 import city.cs.engine.*;
 import org.jbox2d.common.Vec2;
+import java.awt.Color;
 
 /**
  * Level builder helper.
@@ -87,6 +88,19 @@ public class BuildLevel {
 
         // PORTAL (far off-screen so the player discovers it by walking)
         new Portal(world, new Vec2(190f, -4.5f));
+
+        // Invisible world limits (player can't go past these)
+        Shape wallShape = new BoxShape(0.5f, 50f); // thin wall, very tall
+
+        StaticBody leftWall = new StaticBody(world, wallShape);
+        leftWall.setPosition(new Vec2(-85f, 0f)); // a bit left of spawn (-70)
+        leftWall.setFillColor(new Color(0, 0, 0, 0));
+        leftWall.setLineColor(new Color(0, 0, 0, 0));
+
+        StaticBody rightWall = new StaticBody(world, wallShape);
+        rightWall.setPosition(new Vec2(205f, 0f)); // a bit right of the portal (190)
+        rightWall.setFillColor(new Color(0, 0, 0, 0));
+        rightWall.setLineColor(new Color(0, 0, 0, 0));
     }
 
     // --------------------
@@ -98,6 +112,25 @@ public class BuildLevel {
         Shape s = new BoxShape(halfW, halfH);
         StaticBody p = new StaticBody(world, s);
         p.setPosition(new Vec2(x, y));
+
+        // Platform visuals:
+        // - make them thinner by using a smaller image height
+        // - stretch wider by tiling the same image across the platform length
+        float imgH = halfH * 8.0f; // thinner than before (visual only)
+
+        // tile count based on platform width (each tile ~4m wide in world terms)
+        float fullW = halfW * 2.0f;
+        float tileW = 4.0f;
+        int tiles = Math.max(1, (int)Math.ceil(fullW / tileW));
+
+        // place tiles evenly across the platform
+        float startX = -halfW;
+        float step = fullW / tiles;
+        for (int i = 0; i < tiles; i++) {
+            float offsetX = startX + step * (i + 0.5f);
+            p.addImage(new BodyImage("data/platform.png", imgH)).setOffset(new Vec2(offsetX, 0f));
+        }
+
         return p;
     }
 
@@ -106,6 +139,11 @@ public class BuildLevel {
         Shape s = new BoxShape(halfW, halfH);
         StaticBody pipe = new StaticBody(world, s);
         pipe.setPosition(new Vec2(x, y));
+
+        // slightly smaller pipes (~10% reduction)
+        float imgH = halfH * 3.0f;
+        pipe.addImage(new BodyImage("data/pipe.png", imgH));
+
         return pipe;
     }
 

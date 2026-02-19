@@ -63,7 +63,7 @@ public class Game {
     private JFrame getJFrame(World world) {
 
         // Create player
-        summonWizard hero1 = new summonWizard(world, new Vec2(6, -3));
+        summonWizard hero1 = new summonWizard(world, new Vec2(-60, -3)); //changed the character to spawn on left.
         // attach landing detection, didn't allow hero to jump more than once
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
