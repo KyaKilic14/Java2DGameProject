@@ -22,13 +22,14 @@ public class Consumable extends StaticBody {
         super(world, shape);
         setPosition(position);
 
+        // this. means its specific to the constructor so forr this instance consumable
         this.scoreValue = scoreValue;
         this.grantsAbility = grantsAbility;
         this.abilityType = abilityType;
     }
 
     // ----------------------------
-    //  GETTERS
+    //  GETTERS - When called returns value
     // ----------------------------
 
     public int getScoreValue() {
