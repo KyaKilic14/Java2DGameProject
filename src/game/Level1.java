@@ -9,7 +9,7 @@ import java.awt.Color;
  * Keeps all the level layout code in one place so Game.java stays clean.
  */
 
-public class Level1 {
+public class Level1 { // level 1
 
     /** Build the current level into the given world. */
     public static void buildLevel(World world) {
