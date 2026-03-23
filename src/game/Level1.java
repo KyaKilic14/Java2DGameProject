@@ -8,6 +8,7 @@ import java.awt.Color;
  * Level builder helper.
  * Keeps all the level layout code in one place so Game.java stays clean.
  */
+
 public class Level1 {
 
     /** Build the current level into the given world. */
