@@ -8,7 +8,7 @@ import java.awt.Color;
  * Level builder helper.
  * Keeps all the level layout code in one place so Game.java stays clean.
  */
-public class BuildLevel {
+public class Level1 {
 
     /** Build the current level into the given world. */
     public static void buildLevel(World world) {
@@ -58,7 +58,6 @@ public class BuildLevel {
 
         makePlatform(world, 68f, -1.2f, 2.2f, 0.35f);
         coinLine(world, 66.5f, -0.2f, 2, 1.2f);
-
         // SECTION 4: pipe zone (more pipes, different sizes)
         makePipe(world, 60f, -3.6f, 2.0f, 3.2f);  // big pipes
         makePipe(world, 72f, -4.2f, 1.6f, 2.6f);  // medium pipes

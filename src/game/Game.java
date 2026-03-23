@@ -35,8 +35,8 @@ public class Game {
         ground.setLineColor(new Color(0,0,0,0));
         ground.setPosition(new Vec2(0f, -7.0f));
 
-        // 3) Build the level (kept in BuildLevel.java)
-        BuildLevel.buildLevel(world);
+        // 3) Build the level (kept in Level1.java)
+        Level1.buildLevel(world);
 
         // 4) Build window + player + view
         frame = getJFrame(world);
