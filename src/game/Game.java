@@ -21,25 +21,14 @@ public class Game {
 
     public Game() {
 
-        // 1) Create physics world
-        World world = new World();
+        // 1) Create the first level (Level1 extends GameLevel, which extends World)
+        GameLevel level = new Level1(this);
 
-        // gravity multiplier change
-        world.setGravity(20f); // stronger gravity (more negative = stronger pull down)
+        // gravity strength for this level
+        level.setGravity(20f);
 
-        // 2) Ground (invisible, player walks on this)
-        // BoxShape uses HALF sizes (30 wide each side, 0.5 tall each side)
-        Shape shape = new BoxShape(1000, 0.5f);
-        StaticBody ground = new StaticBody(world, shape);
-        ground.setFillColor(new Color(0,0,0,0));
-        ground.setLineColor(new Color(0,0,0,0));
-        ground.setPosition(new Vec2(0f, -7.0f));
-
-        // 3) Build the level (kept in Level1.java)
-        Level1.buildLevel(world);
-
-        // 4) Build window + player + view
-        frame = getJFrame(world);
+        // 2) Build window + player + view for the current level
+        frame = getJFrame(level);
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationByPlatform(true);
@@ -53,17 +42,17 @@ public class Game {
         }
 
         // Debug viewer shows hitboxes (useful while developing)
-        JFrame debugView = new DebugViewer(world, 500, 500);
+        JFrame debugView = new DebugViewer(level, 500, 500);
 
         // Start physics engine
-        world.start();
+        level.start();
     }
 
     // Creates the window and attaches the player + controller
-    private JFrame getJFrame(World world) {
+    private JFrame getJFrame(GameLevel level) {
 
         // Create player
-        summonWizard hero1 = new summonWizard(world, new Vec2(-60, -3)); //changed the character to spawn on left.
+        summonWizard hero1 = level.player;
         // attach landing detection, didn't allow hero to jump more than once
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1));
@@ -71,12 +60,12 @@ public class Game {
 
         hero1.setOnDeath(() -> {
             // Pause physics and show the respawn UI
-            world.stop();
+            level.stop();
             showRespawnScreen();
         });
 
-        hero1.addCollisionListener(new PortalListener(world, () -> {
-            world.stop();
+        hero1.addCollisionListener(new PortalListener(level, () -> {
+            level.stop();
             showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
         }));
 
@@ -84,10 +73,10 @@ public class Game {
         //--------------------------------------------------------
 
         // Custom view (draws background + HUD)
-        view = new GameView(world, hero1, 800, 600);
+        view = new GameView(level, hero1, 800, 600);
 
         // let the view update the camera every physics step
-        world.addStepListener(view);
+        level.addStepListener(view);
 
         final JFrame frame = new JFrame("City Game");
         frame.add(view);
@@ -96,7 +85,7 @@ public class Game {
             hideRespawnScreen();
             hero1.respawn();          // your existing respawn method
             waitingToRespawn = false;
-            world.start();            // resume physics
+            level.start();            // resume physics
             if (view != null) {
                 view.requestFocusInWindow();
             }
@@ -116,7 +105,7 @@ public class Game {
 
         // Connect keyboard to player
         PlayerController controller = new PlayerController(hero1);
-        world.addStepListener(controller);
+        level.addStepListener(controller);
 
         // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);

@@ -11,7 +11,6 @@ public abstract class GameLevel extends World {
 
     // The player (shared across levels)
     protected summonWizard player;
-
     /**
      * Each level must build its own layout.
      */
