@@ -38,7 +38,7 @@ public class Level3 extends GameLevel {
 
         // --------------------
         // LEVEL 3 DESIGN
-        // hardest so far
+        // hardest so far.
         // --------------------
 
         // intro coins
