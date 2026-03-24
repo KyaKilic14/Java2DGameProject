@@ -18,11 +18,13 @@ public class Game {
     private LevelCompleteOverlay levelCompleteOverlay;
     private GameView view;
     private JFrame frame;
+    private GameLevel currentLevel;
 
     public Game() {
 
         // 1) Create the first level (Level1 extends GameLevel, which extends World)
-        GameLevel level = new Level1(this);
+        currentLevel = new Level1(this);
+        GameLevel level = currentLevel;
 
         // gravity strength for this level
         level.setGravity(20f);
@@ -65,8 +67,7 @@ public class Game {
         });
 
         hero1.addCollisionListener(new PortalListener(level, () -> {
-            level.stop();
-            showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
+            goToNextLevel();
         }));
 
 
@@ -150,6 +151,37 @@ public class Game {
         if (view != null) {
             view.requestFocusInWindow();
         }
+    }
+
+    public void goToNextLevel() {
+
+        // stop current level
+        currentLevel.stop();
+
+        // get next level
+        GameLevel next = currentLevel.getNextLevel();
+
+        if (next == null) {
+            System.out.println("Game complete!");
+            return;
+        }
+
+        currentLevel = next;
+
+        // restart game with new level
+        frame.dispose();
+        frame = getJFrame(currentLevel);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationByPlatform(true);
+        frame.setResizable(false);
+        frame.pack();
+        frame.setVisible(true);
+
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
+
+        currentLevel.start();
     }
 
     // ____ MAIN ____

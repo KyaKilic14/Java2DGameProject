@@ -5,6 +5,13 @@ import org.jbox2d.common.Vec2;
 import java.awt.Color;
 
 public class Level2 extends GameLevel {
+    private final Game game;
+
+    public Level2(Game game) {
+        super();
+        this.game = game;
+        populate(game);
+    }
 
     @Override
     public void populate(Game game) {
@@ -18,9 +25,7 @@ public class Level2 extends GameLevel {
         player.addCollisionListener(new BushDamageListener(player));
 
         player.addCollisionListener(new PortalListener(this, () -> {
-            // Temporary Milestone 2 step: stop the level when the portal is reached.
-            // We will wire proper level switching in Game.java next.
-            this.stop();
+            game.goToNextLevel();
         }));
 
         // ground
@@ -88,7 +93,7 @@ public class Level2 extends GameLevel {
 
     @Override
     public GameLevel getNextLevel() {
-        return null; // we will add Level3 later
+        return null;
     }
     // --------------------
     // Helpers (private)

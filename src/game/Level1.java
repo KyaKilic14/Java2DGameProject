@@ -9,11 +9,13 @@ import java.awt.Color;
  * Extends GameLevel so Milestone 2 can support multiple levels.
  */
 public class Level1 extends GameLevel {
+    private final Game game;
 
     private Portal portal;
 
     public Level1(Game game) {
         super();
+        this.game = game;
         populate(game);
     }
 
@@ -120,7 +122,7 @@ public class Level1 extends GameLevel {
 
     @Override
     public GameLevel getNextLevel() {
-        return null; // replace with new Level2(...) later
+        return new Level2(game);
     }
 
     // --------------------
