@@ -168,9 +168,13 @@ public class Game {
 
         currentLevel = next;
 
-        // restart game with new level
+        // ✅ IMPORTANT: set gravity for new level
+        currentLevel.setGravity(20f);
+
+        // rebuild window with new level
         frame.dispose();
         frame = getJFrame(currentLevel);
+
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationByPlatform(true);
         frame.setResizable(false);
