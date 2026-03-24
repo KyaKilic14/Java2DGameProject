@@ -19,6 +19,7 @@ public class Game {
     private GameView view;
     private JFrame frame;
     private GameLevel currentLevel;
+    private boolean switchingLevel = false;
 
     public Game() {
 
@@ -66,13 +67,13 @@ public class Game {
             showRespawnScreen();
         });
 
+        // Portal handling is controlled here in Game.java for ALL levels.
+        // When the player touches a portal, stop the current level and show the
+        // same level-complete menu before moving on.
         hero1.addCollisionListener(new PortalListener(level, () -> {
-            goToNextLevel();
+            level.stop();
+            showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
         }));
-
-
-
-        //--------------------------------------------------------
 
         // Custom view (draws background + HUD)
         view = new GameView(level, hero1, 800, 600);
@@ -85,17 +86,17 @@ public class Game {
 
         respawnOverlay = new RespawnOverlay(() -> {
             hideRespawnScreen();
-            hero1.respawn();          // your existing respawn method
+            hero1.respawn();
             waitingToRespawn = false;
-            level.start();            // resume physics
+            level.start();
             if (view != null) {
                 view.requestFocusInWindow();
             }
         });
+        // The NEXT LEVEL button in the menu calls this, so all level switching
+        // also stays centralised in Game.java.
         levelCompleteOverlay = new LevelCompleteOverlay(() -> {
-            // TODO: load next level later
-//            frame.setGlassPane(levelCompleteOverlay);
-//            levelCompleteOverlay.setVisible(true);
+            goToNextLevel();
         });
         levelCompleteOverlay.setFocusable(false);
         // Don't let the overlay steal keyboard focus unless it's actually visible
@@ -103,7 +104,6 @@ public class Game {
         // start hidden
         respawnOverlay.setVisible(false);
         levelCompleteOverlay.setVisible(false);
-
 
         // Connect keyboard to player
         PlayerController controller = new PlayerController(hero1);
@@ -155,24 +155,38 @@ public class Game {
 
     public void goToNextLevel() {
 
-        // stop current level
-        currentLevel.stop();
+        // Ignore repeated calls while a level transition is already happening.
+        if (switchingLevel) {
+            return;
+        }
+        switchingLevel = true;
 
-        // get next level
+        // Ask for the next level first.
         GameLevel next = currentLevel.getNextLevel();
 
+        // If there is no next level, keep the current level stopped and show the end screen.
         if (next == null) {
+            currentLevel.stop();
             System.out.println("Game complete!");
+            showLevelCompleteScreen(currentLevel.player.getScore(), currentLevel.player.getLives());
+            switchingLevel = false;
             return;
         }
 
+        // Hide old overlay before switching.
+        hideLevelCompleteScreen();
+
+        // Stop old level and switch.
+        currentLevel.stop();
         currentLevel = next;
 
-        // ✅ IMPORTANT: set gravity for new level
+        // Keep gravity consistent across levels.
         currentLevel.setGravity(20f);
 
-        // rebuild window with new level
-        frame.dispose();
+        // Rebuild window with new level.
+        if (frame != null) {
+            frame.dispose();
+        }
         frame = getJFrame(currentLevel);
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -186,6 +200,7 @@ public class Game {
         }
 
         currentLevel.start();
+        switchingLevel = false;
     }
 
     // ____ MAIN ____
@@ -280,8 +295,6 @@ public class Game {
             g.setColor(Color.WHITE);
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
-
-
         }
 
         @Override

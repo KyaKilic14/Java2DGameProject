@@ -24,9 +24,7 @@ public class Level2 extends GameLevel {
         player.addCollisionListener(new ConsumablePickup(player));
         player.addCollisionListener(new BushDamageListener(player));
 
-        player.addCollisionListener(new PortalListener(this, () -> {
-            game.goToNextLevel();
-        }));
+
 
         // ground
         Shape groundShape = new BoxShape(1000, 0.5f);
@@ -93,7 +91,7 @@ public class Level2 extends GameLevel {
 
     @Override
     public GameLevel getNextLevel() {
-        return null;
+        return new Level3(game);
     }
     // --------------------
     // Helpers (private)
