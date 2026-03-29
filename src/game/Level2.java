@@ -21,7 +21,7 @@ public class Level2 extends GameLevel {
 
         // listeners
         player.addCollisionListener(new LandingListener(player));
-        player.addCollisionListener(new ConsumablePickup(player));
+        player.addCollisionListener(new ConsumablePickup(player, game));
         player.addCollisionListener(new BushDamageListener(player));
 
 
@@ -131,15 +131,24 @@ public class Level2 extends GameLevel {
 
     private void coinLine(float startX, float y, int count, float spacing) {
         for (int i = 0; i < count; i++) {
-            new Coin(this, new Vec2(startX + i * spacing, y));
+            float x = startX + i * spacing;
+            spawnCoinIfNeeded(x, y);
         }
     }
 
     private void coinArc(float centerX, float baseY) {
-        new Coin(this, new Vec2(centerX - 2f, baseY + 0.5f));
-        new Coin(this, new Vec2(centerX - 1f, baseY + 1.2f));
-        new Coin(this, new Vec2(centerX, baseY + 1.6f));
-        new Coin(this, new Vec2(centerX + 1f, baseY + 1.2f));
-        new Coin(this, new Vec2(centerX + 2f, baseY + 0.5f));
+        spawnCoinIfNeeded(centerX - 2f, baseY + 0.5f);
+        spawnCoinIfNeeded(centerX - 1f, baseY + 1.2f);
+        spawnCoinIfNeeded(centerX, baseY + 1.6f);
+        spawnCoinIfNeeded(centerX + 1f, baseY + 1.2f);
+        spawnCoinIfNeeded(centerX + 2f, baseY + 0.5f);
+    }
+
+    private void spawnCoinIfNeeded(float x, float y) {
+        String id = x + "," + y;
+
+        if (!game.isCoinCollected(id)) {
+            new Coin(this, new Vec2(x, y));
+        }
     }
 }

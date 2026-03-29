@@ -33,7 +33,7 @@ public class Level1 extends GameLevel {
         player = new summonWizard(this, getStartPosition());
 
         // SECTION 1: intro (lots of breathing room)
-        coinLine(this, -55f, -0.6f, 6, 2.0f);
+        coinLine(-55f, -0.6f, 6, 2.0f);
 
         // SECTION 2: first forced jump (3 bushes under a higher platform)
         new spikeBush(this, new Vec2(-28f, -5.0f));
@@ -41,34 +41,34 @@ public class Level1 extends GameLevel {
         new spikeBush(this, new Vec2(-22f, -5.0f));
 
         makePlatform(this, -18f, -1.7f, 4.2f, 0.35f);
-        coinArc(this, -18f, -1.0f);
+        coinArc(-18f, -1.0f);
 
         // SECTION 3: mixed platform heights
         new spikeBush(this, new Vec2(2f, -5.0f));
         makePlatform(this, 10f, -2.1f, 2.8f, 0.35f);
-        coinLine(this, 7.5f, -0.7f, 4, 1.8f);
+        coinLine(7.5f, -0.7f, 4, 1.8f);
 
         new spikeBush(this, new Vec2(24f, -5.0f));
         new spikeBush(this, new Vec2(27f, -5.0f));
         new spikeBush(this, new Vec2(30f, -5.0f));
         makePlatform(this, 34f, -1.5f, 4.8f, 0.35f);
-        coinArc(this, 34f, -0.9f);
+        coinArc(34f, -0.9f);
 
         new spikeBush(this, new Vec2(32.5f, -5.0f));
         new spikeBush(this, new Vec2(36.5f, -5.0f));
 
         // SECTION 3B: staggered platforms (stairs) + coins
         makePlatform(this, 44f, -2.4f, 2.2f, 0.35f);
-        coinLine(this, 42.5f, -1.4f, 2, 1.2f);
+        coinLine(42.5f, -1.4f, 2, 1.2f);
 
         makePlatform(this, 52f, -2.0f, 2.2f, 0.35f);
-        coinLine(this, 50.5f, -1.0f, 2, 1.2f);
+        coinLine(50.5f, -1.0f, 2, 1.2f);
 
         makePlatform(this, 60f, -1.6f, 2.2f, 0.35f);
-        coinLine(this, 58.5f, -0.6f, 2, 1.2f);
+        coinLine(58.5f, -0.6f, 2, 1.2f);
 
         makePlatform(this, 68f, -1.2f, 2.2f, 0.35f);
-        coinLine(this, 66.5f, -0.2f, 2, 1.2f);
+        coinLine(66.5f, -0.2f, 2, 1.2f);
 
         // SECTION 4: pipe zone
         makePipe(this, 60f, -3.6f, 2.0f, 3.2f);
@@ -79,7 +79,7 @@ public class Level1 extends GameLevel {
         new spikeBush(this, new Vec2(77f, -5.0f));
 
         makePlatform(this, 94f, -1.7f, 4.2f, 0.35f);
-        coinLine(this, 90f, -0.6f, 6, 1.7f);
+        coinLine(90f, -0.6f, 6, 1.7f);
 
         new spikeBush(this, new Vec2(92f, -5.0f));
 
@@ -91,7 +91,7 @@ public class Level1 extends GameLevel {
         new spikeBush(this, new Vec2(147f, -5.0f));
         new spikeBush(this, new Vec2(150f, -5.0f));
         makePlatform(this, 156f, -1.6f, 5.2f, 0.35f);
-        coinArc(this, 156f, -1.0f);
+        coinArc(156f, -1.0f);
 
         // portal
         portal = new Portal(this, new Vec2(190f, -4.5f));
@@ -160,17 +160,25 @@ public class Level1 extends GameLevel {
         return pipe;
     }
 
-    private static void coinLine(World world, float startX, float y, int count, float spacing) {
+    private void coinLine(float startX, float y, int count, float spacing) {
         for (int i = 0; i < count; i++) {
-            new Coin(world, new Vec2(startX + i * spacing, y));
+            float x = startX + i * spacing;
+            spawnCoinIfNeeded(x, y);
         }
     }
 
-    private static void coinArc(World world, float centerX, float baseY) {
-        new Coin(world, new Vec2(centerX - 2f, baseY + 0.5f));
-        new Coin(world, new Vec2(centerX - 1f, baseY + 1.2f));
-        new Coin(world, new Vec2(centerX, baseY + 1.6f));
-        new Coin(world, new Vec2(centerX + 1f, baseY + 1.2f));
-        new Coin(world, new Vec2(centerX + 2f, baseY + 0.5f));
+    private void coinArc(float centerX, float baseY) {
+        spawnCoinIfNeeded(centerX - 2f, baseY + 0.5f);
+        spawnCoinIfNeeded(centerX - 1f, baseY + 1.2f);
+        spawnCoinIfNeeded(centerX, baseY + 1.6f);
+        spawnCoinIfNeeded(centerX + 1f, baseY + 1.2f);
+        spawnCoinIfNeeded(centerX + 2f, baseY + 0.5f);
+    }
+
+    private void spawnCoinIfNeeded(float x, float y) {
+        String id = x + "," + y;
+        if (!game.isCoinCollected(id)) {
+            new Coin(this, new Vec2(x, y));
+        }
     }
 }

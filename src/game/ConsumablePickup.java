@@ -2,14 +2,15 @@ package game;
 
 import city.cs.engine.CollisionEvent;
 import city.cs.engine.CollisionListener;
-import city.cs.engine.StaticBody;
 
 public class ConsumablePickup implements CollisionListener {
 
     private final summonWizard player;
+    private final Game game;
 
-    public ConsumablePickup(summonWizard player) {
+    public ConsumablePickup(summonWizard player, Game game) {
         this.player = player;
+        this.game = game;
     }
 
     @Override
@@ -17,15 +18,16 @@ public class ConsumablePickup implements CollisionListener {
 
         if (e.getOtherBody() instanceof Consumable consumable) {
 
-            // Increase score
             player.addScore(consumable.getScoreValue());
 
-            // If ability item
-            if (consumable.grantsAbility()) { // TO BE COMPLETED
-               // player.grantAbility(consumable.getAbilityType());
+            if (consumable instanceof Coin coin) {
+                game.markCoinCollected(coin);
             }
 
-            // Remove the consumable from world
+            if (consumable.grantsAbility()) {
+                // future power-up logic
+            }
+
             consumable.destroy();
         }
     }

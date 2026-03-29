@@ -12,7 +12,7 @@ public class MenuOverlay extends JPanel {
     private final JButton volumeButton;
     private final JButton difficultyButton;
 
-    public MenuOverlay(Runnable onResume) {
+    public MenuOverlay(Runnable onResume, Runnable onSave, Runnable onLoad) {
 
         setOpaque(false);
         setLayout(new GridBagLayout());
@@ -24,11 +24,9 @@ public class MenuOverlay extends JPanel {
 
                 Graphics2D g2 = (Graphics2D) g;
 
-                // dark popup background
                 g2.setColor(new Color(20, 20, 30, 220));
                 g2.fillRect(0, 0, getWidth(), getHeight());
 
-                // border
                 g2.setColor(Color.WHITE);
                 g2.setStroke(new BasicStroke(4));
                 g2.drawRect(2, 2, getWidth() - 5, getHeight() - 5);
@@ -53,7 +51,7 @@ public class MenuOverlay extends JPanel {
         resumeButton = new JButton("RESUME");
         checkpointsButton = new JButton("CHECKPOINTS");
         saveButton = new JButton("SAVE GAME");
-        loadButton = new JButton("LOAD GAME");
+        loadButton = new JButton("LOAD LAST SAVE");
         volumeButton = new JButton("VOLUME");
         difficultyButton = new JButton("DIFFICULTY");
 
@@ -72,8 +70,9 @@ public class MenuOverlay extends JPanel {
         volumeButton.setFocusPainted(false);
         difficultyButton.setFocusPainted(false);
 
-        // only Resume works for now
         resumeButton.addActionListener(e -> onResume.run());
+        saveButton.addActionListener(e -> onSave.run());
+        loadButton.addActionListener(e -> onLoad.run());
 
         c.gridy = 1;
         box.add(resumeButton, c);

@@ -12,6 +12,19 @@ import java.awt.Graphics2D;
 import java.awt.Font;
 import java.awt.Color;
 import java.awt.Image;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import javax.swing.JOptionPane;
+
+import java.util.ArrayList;
+import java.io.ObjectOutputStream;
+import java.io.ObjectInputStream;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 public class Game {
 
@@ -23,6 +36,7 @@ public class Game {
     private MenuOverlay menuOverlay;
     private GameLevel currentLevel;
     private boolean switchingLevel = false;
+    private ArrayList<String> collectedCoinIDs = new ArrayList<>();
 
     public Game() {
 
@@ -63,7 +77,7 @@ public class Game {
         summonWizard hero1 = level.player;
         // attach landing detection, didn't allow hero to jump more than once
         hero1.addCollisionListener(new LandingListener(hero1));
-        hero1.addCollisionListener(new ConsumablePickup(hero1));
+        hero1.addCollisionListener(new ConsumablePickup(hero1, this));
         hero1.addCollisionListener(new BushDamageListener(hero1));
 
         hero1.setOnDeath(() -> {
@@ -104,13 +118,17 @@ public class Game {
             goToNextLevel();
         });
 
-        menuOverlay = new MenuOverlay(() -> {
-            hideMenu();
-            currentLevel.start();
-            if (view != null) {
-                view.requestFocusInWindow();
-            }
-        });
+        menuOverlay = new MenuOverlay(
+                () -> {
+                    hideMenu();
+                    currentLevel.start();
+                    if (view != null) {
+                        view.requestFocusInWindow();
+                    }
+                },
+                () -> saveGame(),
+                () -> loadGame()
+        );
 
         menuOverlay.setFocusable(false);
         menuOverlay.setVisible(false);
@@ -146,6 +164,14 @@ public class Game {
 
         return frame;
     }
+
+    public void markCoinCollected(Coin coin) {
+        String id = coin.getSaveID();
+        if (!collectedCoinIDs.contains(id)) {
+            collectedCoinIDs.add(id);
+        }
+    }
+
 
     private void showRespawnScreen() {
         waitingToRespawn = true;
@@ -231,6 +257,89 @@ public class Game {
 
         currentLevel.start();
         switchingLevel = false;
+    }
+
+    private int getCurrentLevelNumber() {
+        if (currentLevel instanceof Level1) {
+            return 1;
+        }
+        if (currentLevel instanceof Level2) {
+            return 2;
+        }
+        if (currentLevel instanceof Level3) {
+            return 3;
+        }
+        return 1;
+    }
+
+    private void saveGame() {
+        if (currentLevel == null || currentLevel.player == null) {
+            return;
+        }
+
+        GameState state = new GameState();
+
+        state.setLevelNumber(getCurrentLevelNumber());
+        state.setPlayerX(currentLevel.player.getPosition().x);
+        state.setPlayerY(currentLevel.player.getPosition().y);
+        state.setScore(currentLevel.player.getScore());
+        state.setLives(currentLevel.player.getLives());
+        state.setHealth(currentLevel.player.getHealth());
+        state.setCollectedCoins(new ArrayList<>(collectedCoinIDs));
+
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("savegame.dat"))) {
+            out.writeObject(state);
+            JOptionPane.showMessageDialog(frame, "Game saved.");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(frame, "Could not save game.");
+            e.printStackTrace();
+        }
+    }
+
+    private void loadGame() {
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("savegame.dat"))) {
+
+            GameState state = (GameState) in.readObject();
+
+            GameLevel loadedLevel;
+            if (state.getLevelNumber() == 1) {
+                loadedLevel = new Level1(this);
+            } else if (state.getLevelNumber() == 2) {
+                loadedLevel = new Level2(this);
+            } else {
+                loadedLevel = new Level3(this);
+            }
+
+            collectedCoinIDs = new ArrayList<>(state.getCollectedCoins());
+
+            loadedLevel.setGravity(20f);
+
+            if (frame != null) {
+                frame.dispose();
+            }
+
+            currentLevel = loadedLevel;
+            frame = getJFrame(currentLevel);
+
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setLocationByPlatform(true);
+            frame.setResizable(false);
+            frame.pack();
+            frame.setVisible(true);
+
+            currentLevel.player.setPosition(new org.jbox2d.common.Vec2(state.getPlayerX(), state.getPlayerY()));
+            currentLevel.player.setLives(state.getLives());
+            currentLevel.player.setHealth(state.getHealth());
+
+            int scoreToRestore = state.getScore();
+            currentLevel.player.addScore(scoreToRestore);
+
+            currentLevel.start();
+
+        } catch (IOException | ClassNotFoundException e) {
+            JOptionPane.showMessageDialog(frame, "No valid save file found.");
+            e.printStackTrace();
+        }
     }
 
     // ____ MAIN ____
@@ -364,6 +473,10 @@ public class Game {
         }
 
         menuOverlay.setVisible(true);
+    }
+
+    public boolean isCoinCollected(String id) {
+        return collectedCoinIDs.contains(id);
     }
 
     private void hideMenu() {
