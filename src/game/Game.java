@@ -6,6 +6,8 @@ import city.cs.engine.StepListener;
 import org.jbox2d.common.Vec2;
 
 import javax.swing.JFrame;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.Graphics2D;
 import java.awt.Font;
 import java.awt.Color;
@@ -18,6 +20,7 @@ public class Game {
     private LevelCompleteOverlay levelCompleteOverlay;
     private GameView view;
     private JFrame frame;
+    private MenuOverlay menuOverlay;
     private GameLevel currentLevel;
     private boolean switchingLevel = false;
 
@@ -38,6 +41,8 @@ public class Game {
         frame.setResizable(false);
         frame.pack();
         frame.setVisible(true);
+
+
 
         // Focus the view so KeyListener receives WASD/arrow keys
         if (view != null) {
@@ -98,6 +103,18 @@ public class Game {
         levelCompleteOverlay = new LevelCompleteOverlay(() -> {
             goToNextLevel();
         });
+
+        menuOverlay = new MenuOverlay(() -> {
+            hideMenu();
+            currentLevel.start();
+            if (view != null) {
+                view.requestFocusInWindow();
+            }
+        });
+
+        menuOverlay.setFocusable(false);
+        menuOverlay.setVisible(false);
+
         levelCompleteOverlay.setFocusable(false);
         // Don't let the overlay steal keyboard focus unless it's actually visible
         respawnOverlay.setFocusable(false);
@@ -112,6 +129,19 @@ public class Game {
         // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);
         view.setFocusable(true);
+        // Mouse click listener for MENU button (top-right corner)
+        view.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int x = e.getX();
+                int y = e.getY();
+
+                // Check if click is in top-right MENU area
+                if (x >= view.getWidth() - 100 && y <= 40) {
+                    showMenu();
+                }
+            }
+        });
         // focus is requested again after frame becomes visible (in the constructor)
 
         return frame;
@@ -295,6 +325,19 @@ public class Game {
             g.setColor(Color.WHITE);
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
+
+            // MENU button (top-right with outline box)
+            int menuX = getWidth() - 100;
+            int menuY = 10;
+            int menuW = 80;
+            int menuH = 30;
+
+            // draw box
+            g.setColor(Color.WHITE);
+            g.drawRect(menuX, menuY, menuW, menuH);
+
+            // draw text centered-ish inside box
+            g.drawString("MENU", menuX + 15, menuY + 20);
         }
 
         @Override
@@ -312,5 +355,18 @@ public class Game {
         public void setLevelComplete(boolean levelComplete) {
             this.levelComplete = levelComplete;
         }
+    }
+    private void showMenu() {
+        currentLevel.stop();
+
+        if (frame != null) {
+            frame.setGlassPane(menuOverlay);
+        }
+
+        menuOverlay.setVisible(true);
+    }
+
+    private void hideMenu() {
+        menuOverlay.setVisible(false);
     }
 }
