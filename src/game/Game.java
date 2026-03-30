@@ -341,7 +341,7 @@ public class Game {
             currentLevel.player.setHealth(state.getHealth());
 
             int scoreToRestore = state.getScore();
-            currentLevel.player.setScore(state.getScore());
+            currentLevel.player.setScore(state.getScore()); // uses a setter instead
 
             currentLevel.start();
 
