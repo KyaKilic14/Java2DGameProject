@@ -147,15 +147,24 @@ public class Game {
         // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);
         view.setFocusable(true);
-        // Mouse click listener for MENU button (top-right corner)
+        // Mouse listener for MENU button (top-right corner)
         view.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
                 int x = e.getX();
                 int y = e.getY();
 
-                // Check if click is in top-right MENU area
-                if (x >= view.getWidth() - 100 && y <= 40) {
+                // Match the exact MENU box drawn in paintForeground:
+                // menuX = getWidth() - 100, menuY = 10, menuW = 80, menuH = 30
+                int menuX = view.getWidth() - 100;
+                int menuY = 10;
+                int menuW = 80;
+                int menuH = 30;
+
+                boolean insideMenu = x >= menuX && x <= menuX + menuW
+                        && y >= menuY && y <= menuY + menuH;
+
+                if (insideMenu) {
                     showMenu();
                 }
             }
@@ -301,6 +310,7 @@ public class Game {
 
             GameState state = (GameState) in.readObject();
 
+            collectedCoinIDs = new ArrayList<>(state.getCollectedCoins());
             GameLevel loadedLevel;
             if (state.getLevelNumber() == 1) {
                 loadedLevel = new Level1(this);
@@ -310,7 +320,6 @@ public class Game {
                 loadedLevel = new Level3(this);
             }
 
-            collectedCoinIDs = new ArrayList<>(state.getCollectedCoins());
 
             loadedLevel.setGravity(20f);
 
@@ -332,7 +341,7 @@ public class Game {
             currentLevel.player.setHealth(state.getHealth());
 
             int scoreToRestore = state.getScore();
-            currentLevel.player.addScore(scoreToRestore);
+            currentLevel.player.setScore(state.getScore());
 
             currentLevel.start();
 

@@ -261,6 +261,10 @@ public class summonWizard extends DynamicBody implements StepListener {
         this.health = health;
     }
 
+    public void setScore(int score) {
+        this.score = score;
+    }
+
 
     // ----------------------------
     //  DAMAGE + RESPAWN
