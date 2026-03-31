@@ -3,10 +3,12 @@ package game;
 import city.cs.engine.BodyImage;
 import city.cs.engine.BoxShape;
 import city.cs.engine.DynamicBody;
+import city.cs.engine.StepEvent;
+import city.cs.engine.StepListener;
 import city.cs.engine.World;
 import org.jbox2d.common.Vec2;
 
-public class Monster extends DynamicBody {
+public class Monster extends DynamicBody implements StepListener {
 
     // Wider than tall to better match your sprite
     private static final BoxShape MONSTER_SHAPE = new BoxShape(1.8f, 1.2f);
@@ -28,6 +30,7 @@ public class Monster extends DynamicBody {
 
         setPosition(position);
         addImage(MONSTER_IMAGE);
+        world.addStepListener(this);
 
         this.damage = 25;
         this.speed = 3.5f;
@@ -96,5 +99,15 @@ public class Monster extends DynamicBody {
             setLinearVelocity(new Vec2(getLinearVelocity().x, jumpStrength));
             lastJumpTime = now;
         }
+    }
+    @Override
+    public void preStep(StepEvent e) {
+        setAngle(0);
+        setAngularVelocity(0);
+    }
+
+    @Override
+    public void postStep(StepEvent e) {
+        // not used
     }
 }
