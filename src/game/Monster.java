@@ -16,9 +16,12 @@ public class Monster extends DynamicBody {
 
     private int damage;
     private float speed;
+    private float chaseRange;
+    private float jumpStrength;
     private float leftBound;
     private float rightBound;
     private boolean movingRight = true;
+    private long lastJumpTime;
 
     public Monster(World world, Vec2 position, float leftBound, float rightBound) {
         super(world, MONSTER_SHAPE);
@@ -26,10 +29,13 @@ public class Monster extends DynamicBody {
         setPosition(position);
         addImage(MONSTER_IMAGE);
 
-        this.damage = 15;
-        this.speed = 2.5f;
+        this.damage = 25;
+        this.speed = 3.5f;
+        this.chaseRange = 12f;
+        this.jumpStrength = 10f;
         this.leftBound = leftBound;
         this.rightBound = rightBound;
+        this.lastJumpTime = 0;
     }
 
     public int getDamage() {
@@ -61,6 +67,34 @@ public class Monster extends DynamicBody {
             if (position.x <= leftBound) {
                 movingRight = true;
             }
+        }
+    }
+
+    public void chase(summonWizard hero) {
+        Vec2 monsterPos = getPosition();
+        Vec2 heroPos = hero.getPosition();
+
+        float dx = heroPos.x - monsterPos.x;
+        float dy = heroPos.y - monsterPos.y;
+
+        // If player is far, just patrol
+        if (Math.abs(dx) > chaseRange) {
+            patrol();
+            return;
+        }
+
+        // Move toward player
+        if (dx > 0) {
+            setLinearVelocity(new Vec2(speed, getLinearVelocity().y));
+        } else {
+            setLinearVelocity(new Vec2(-speed, getLinearVelocity().y));
+        }
+
+        // Jump if player is above (with cooldown)
+        long now = System.currentTimeMillis();
+        if (dy > 1.5f && now - lastJumpTime > 1200) {
+            setLinearVelocity(new Vec2(getLinearVelocity().x, jumpStrength));
+            lastJumpTime = now;
         }
     }
 }

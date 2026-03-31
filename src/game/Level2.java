@@ -85,7 +85,7 @@ public class Level2 extends GameLevel {
             public void preStep(StepEvent e) {
                 for (DynamicBody b : Level2.this.getDynamicBodies()) {
                     if (b instanceof Monster m) {
-                        m.patrol();
+                        m.chase(player);
                     }
                 }
             }
