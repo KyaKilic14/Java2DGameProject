@@ -14,15 +14,14 @@ public class Consumable extends StaticBody {
     private boolean grantsAbility;   // does it give a power?
     private String abilityType;      // optional ability name
 
-    public Consumable(World world, Shape shape, Vec2 position,
+    public Consumable(World world, Vec2 position,
                       int scoreValue,
                       boolean grantsAbility,
                       String abilityType) {
 
-        super(world, shape);
+        super(world);
         setPosition(position);
 
-        // this. means its specific to the constructor so forr this instance consumable
         this.scoreValue = scoreValue;
         this.grantsAbility = grantsAbility;
         this.abilityType = abilityType;
