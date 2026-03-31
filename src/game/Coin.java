@@ -21,6 +21,7 @@ public class Coin extends Consumable {
         addImage(COIN_IMAGE);
     }
 
+
     public String getSaveID() {
         return getPosition().x + "," + getPosition().y;
     }
