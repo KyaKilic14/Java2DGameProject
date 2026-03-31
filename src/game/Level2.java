@@ -44,6 +44,8 @@ public class Level2 extends GameLevel {
 
         makePlatform(-20f, -1.5f, 3.5f, 0.3f);
 
+        new Monster(this, new Vec2(25f, -3f), 20f, 30f);
+
         new spikeBush(this, new Vec2(0f, -5.0f));
         makePlatform(10f, -2.2f, 2.5f, 0.3f);
 
@@ -77,7 +79,24 @@ public class Level2 extends GameLevel {
         rightWall.setPosition(new Vec2(140f, 0f));
         rightWall.setFillColor(new Color(0,0,0,0));
         rightWall.setLineColor(new Color(0,0,0,0));
+
+        this.addStepListener(new StepListener() {
+            @Override
+            public void preStep(StepEvent e) {
+                for (DynamicBody b : Level2.this.getDynamicBodies()) {
+                    if (b instanceof Monster m) {
+                        m.patrol();
+                    }
+                }
+            }
+
+            @Override
+            public void postStep(StepEvent e) {
+                // not used
+            }
+        });
     }
+
 
     @Override
     public Vec2 getStartPosition() {

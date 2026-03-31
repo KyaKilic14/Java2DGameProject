@@ -79,6 +79,7 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1, this));
         hero1.addCollisionListener(new BushDamageListener(hero1));
+        hero1.addCollisionListener(new MonsterDamageListener(hero1));
 
         hero1.setOnDeath(() -> {
             // Pause physics and show the respawn UI
