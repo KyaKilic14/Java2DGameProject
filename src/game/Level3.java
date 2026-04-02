@@ -39,17 +39,20 @@ public class Level3 extends GameLevel {
 
         // intro coins
         coinLine(-52f, -0.8f, 4, 2.0f);
+        new Monster(this, new Vec2(-56f, -5.0f), -64f, -48f);
 
         // early hazards
         new spikeBush(this, new Vec2(-36f, -5.0f));
         new spikeBush(this, new Vec2(-32f, -5.0f));
         makePlatform(-24f, -1.8f, 3.0f, 0.3f);
+        new Monster(this, new Vec2(-22f, -5.0f), -30f, -14f);
         coinArc(-24f, -1.2f);
 
         // staggered harder climb
         makePlatform(-8f, -2.2f, 2.4f, 0.3f);
         makePlatform(4f, -1.6f, 2.4f, 0.3f);
         makePlatform(16f, -1.0f, 2.4f, 0.3f);
+        new Monster(this, new Vec2(14f, -5.0f), 6f, 22f);
         coinLine(12f, -0.2f, 3, 1.4f);
 
         // punish falling
@@ -58,20 +61,24 @@ public class Level3 extends GameLevel {
 
         // pipe section
         makePipe(32f, -3.8f, 1.8f, 3.0f);
+        new Monster(this, new Vec2(30f, -5.0f), 24f, 38f);
         makePipe(44f, -4.2f, 1.5f, 2.5f);
         makePipe(54f, -4.7f, 1.2f, 2.0f);
+        new Monster(this, new Vec2(56f, -5.0f), 50f, 62f);
 
         new spikeBush(this, new Vec2(38f, -5.0f));
         new spikeBush(this, new Vec2(49f, -5.0f));
 
         // reward platform after pipes
         makePlatform(66f, -1.7f, 3.8f, 0.3f);
+        new Monster(this, new Vec2(68f, -5.0f), 62f, 74f);
         coinLine(63f, -0.6f, 5, 1.4f);
 
         // harder staircase
         makePlatform(82f, -2.6f, 2.0f, 0.3f);
         makePlatform(90f, -2.0f, 2.0f, 0.3f);
         makePlatform(98f, -1.4f, 2.0f, 0.3f);
+        new Monster(this, new Vec2(96f, -5.0f), 88f, 104f);
         makePlatform(106f, -0.8f, 2.0f, 0.3f);
 
         coinArc(106f, -0.5f);
@@ -83,11 +90,13 @@ public class Level3 extends GameLevel {
 
         // final stretch
         makePlatform(124f, -1.8f, 3.5f, 0.3f);
+        new Monster(this, new Vec2(126f, -5.0f), 118f, 134f);
         new spikeBush(this, new Vec2(136f, -5.0f));
         new spikeBush(this, new Vec2(140f, -5.0f));
         makePlatform(150f, -1.2f, 4.2f, 0.3f);
         coinLine(146f, -0.2f, 6, 1.3f);
 
+        new Monster(this, new Vec2(170f, -5.0f), 162f, 176f);
         // final portal
         new Portal(this, new Vec2(178f, -4.5f));
 
@@ -103,6 +112,22 @@ public class Level3 extends GameLevel {
         rightWall.setPosition(new Vec2(190f, 0f));
         rightWall.setFillColor(new Color(0, 0, 0, 0));
         rightWall.setLineColor(new Color(0, 0, 0, 0));
+
+        this.addStepListener(new StepListener() {
+            @Override
+            public void preStep(StepEvent e) {
+                for (DynamicBody b : Level3.this.getDynamicBodies()) {
+                    if (b instanceof Monster m) {
+                        m.chase(player);
+                    }
+                }
+            }
+
+            @Override
+            public void postStep(StepEvent e) {
+                // not used
+            }
+        });
     }
 
     @Override
