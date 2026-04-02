@@ -12,7 +12,8 @@ public class MenuOverlay extends JPanel {
     private final JButton volumeButton;
     private final JButton difficultyButton;
 
-    public MenuOverlay(Runnable onResume, Runnable onSave, Runnable onLoad) {
+    public MenuOverlay(Runnable onResume, Runnable onSave, Runnable onLoad,
+                       Runnable onDifficulty, String currentDifficulty) {
 
         setOpaque(false);
         setLayout(new GridBagLayout());
@@ -53,7 +54,7 @@ public class MenuOverlay extends JPanel {
         saveButton = new JButton("SAVE GAME");
         loadButton = new JButton("LOAD LAST SAVE");
         volumeButton = new JButton("VOLUME");
-        difficultyButton = new JButton("DIFFICULTY");
+        difficultyButton = new JButton("DIFFICULTY: " + currentDifficulty.toUpperCase());
 
         Font buttonFont = new Font("Monospaced", Font.BOLD, 16);
         resumeButton.setFont(buttonFont);
@@ -73,6 +74,17 @@ public class MenuOverlay extends JPanel {
         resumeButton.addActionListener(e -> onResume.run());
         saveButton.addActionListener(e -> onSave.run());
         loadButton.addActionListener(e -> onLoad.run());
+        difficultyButton.addActionListener(e -> {
+            onDifficulty.run();
+
+            if (difficultyButton.getText().endsWith("EASY")) {
+                difficultyButton.setText("DIFFICULTY: NORMAL");
+            } else if (difficultyButton.getText().endsWith("NORMAL")) {
+                difficultyButton.setText("DIFFICULTY: HARD");
+            } else {
+                difficultyButton.setText("DIFFICULTY: EASY");
+            }
+        });
 
         c.gridy = 1;
         box.add(resumeButton, c);

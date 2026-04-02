@@ -129,7 +129,9 @@ public class Game {
                     }
                 },
                 () -> saveGame(),
-                () -> loadGame()
+                () -> loadGame(),
+                () -> cycleDifficulty(),
+                difficulty
         );
 
         menuOverlay.setFocusable(false);
