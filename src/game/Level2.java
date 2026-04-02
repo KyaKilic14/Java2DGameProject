@@ -37,12 +37,18 @@ public class Level2 extends GameLevel {
 
         // coins higher (forces jumping)
         coinLine(-50f, -0.5f, 5, 2.2f);
+        // first monster
+        new Monster(this, new Vec2(-55f, -5.0f), -65f, -45f);
+
 
         // more bushes
         new spikeBush(this, new Vec2(-30f, -5.0f));
         new spikeBush(this, new Vec2(-26f, -5.0f));
 
         makePlatform(-20f, -1.5f, 3.5f, 0.3f);
+
+        //monster 2
+        new Monster(this, new Vec2(-18f, -5.0f), -28f, -8f);
 
         new Monster(this, new Vec2(25f, -3f), 20f, 30f);
 
@@ -51,12 +57,20 @@ public class Level2 extends GameLevel {
 
         // harder jumps (higher platforms)
         makePlatform(25f, -1.0f, 2.5f, 0.3f);
+
+        // monster 3
+        new Monster(this, new Vec2(20f, -5.0f), 10f, 30f);
+
         makePlatform(35f, -0.5f, 2.5f, 0.3f);
 
         coinArc(35f, -0.5f);
 
         // pipe section
         makePipe(55f, -3.8f, 1.8f, 3.0f);
+
+        // monster 4
+        new Monster(this, new Vec2(58f, -5.0f), 50f, 68f);
+
         makePipe(65f, -4.2f, 1.4f, 2.5f);
 
         new spikeBush(this, new Vec2(60f, -5.0f));
@@ -64,8 +78,14 @@ public class Level2 extends GameLevel {
         // final platform
         makePlatform(90f, -1.5f, 4.0f, 0.3f);
 
+        // monster 5
+        new Monster(this, new Vec2(85f, -5.0f), 75f, 95f);
+
         // portal
         new Portal(this, new Vec2(120f, -4.5f));
+
+        //monster 6
+        new Monster(this, new Vec2(110f, -5.0f), 100f, 118f);
 
         // invisible walls
         Shape wallShape = new BoxShape(0.5f, 50f);
@@ -79,6 +99,22 @@ public class Level2 extends GameLevel {
         rightWall.setPosition(new Vec2(140f, 0f));
         rightWall.setFillColor(new Color(0,0,0,0));
         rightWall.setLineColor(new Color(0,0,0,0));
+
+        this.addStepListener(new StepListener() {
+            @Override
+            public void preStep(StepEvent e) {
+                for (DynamicBody b : Level2.this.getDynamicBodies()) {
+                    if (b instanceof Monster m) {
+                        m.chase(player);
+                    }
+                }
+            }
+
+            @Override
+            public void postStep(StepEvent e) {
+                // not used
+            }
+        });
 
         this.addStepListener(new StepListener() {
             @Override
