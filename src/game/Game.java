@@ -37,6 +37,7 @@ public class Game {
     private GameLevel currentLevel;
     private boolean switchingLevel = false;
     private ArrayList<String> collectedCoinIDs = new ArrayList<>();
+    private String difficulty = "Normal";
 
     public Game() {
 
@@ -79,7 +80,7 @@ public class Game {
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1, this));
         hero1.addCollisionListener(new BushDamageListener(hero1));
-        hero1.addCollisionListener(new MonsterDamageListener(hero1));
+        hero1.addCollisionListener(new MonsterDamageListener(hero1, this));
 
         hero1.setOnDeath(() -> {
             // Pause physics and show the respawn UI
@@ -475,6 +476,30 @@ public class Game {
             this.levelComplete = levelComplete;
         }
     }
+
+    public int getMonsterDamage() {
+        switch (difficulty) {
+            case "Easy":
+                return 10;   // same as bushes
+            case "Hard":
+                return 35;   // stronger (~1/3 HP)
+            default:
+                return 25;   // current normal
+        }
+    }
+
+    private void cycleDifficulty() {
+        if (difficulty.equals("Easy")) {
+            difficulty = "Normal";
+        } else if (difficulty.equals("Normal")) {
+            difficulty = "Hard";
+        } else {
+            difficulty = "Easy";
+        }
+
+        JOptionPane.showMessageDialog(frame, "Difficulty set to: " + difficulty);
+    }
+
     private void showMenu() {
         currentLevel.stop();
 
