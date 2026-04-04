@@ -178,9 +178,26 @@ public class Game {
                 Vec2 heroPos = hero1.getPosition();
                 Vec2 direction = new Vec2(mouseWorld.x - heroPos.x, mouseWorld.y - heroPos.y);
 
-                // Start slightly in front of the hero so it does not instantly collide with them
+                // Prevent shooting backwards. If the hero is moving/facing right,
+                // force the projectile to go right. If moving/facing left, force it left.
+                float playerVelX = hero1.getLinearVelocity().x;
+
+                if (playerVelX >= 0) {
+                    if (direction.x < 0) {
+                        direction.x = Math.abs(direction.x);
+                    }
+                } else {
+                    if (direction.x > 0) {
+                        direction.x = -Math.abs(direction.x);
+                    }
+                }
+
+                // Spawn slightly in front of the hero so the projectile does not
+                // get stuck on the player when shooting left.
+                float offsetX = (playerVelX >= 0) ? 1.0f : -1.0f;
+
                 Projectile projectile = new Projectile(level,
-                        new Vec2(heroPos.x, heroPos.y + 0.5f),
+                        new Vec2(heroPos.x + offsetX, heroPos.y + 0.5f),
                         direction);
                 projectile.addCollisionListener(new ProjectileCollisionListener(Game.this, hero1));
             }
