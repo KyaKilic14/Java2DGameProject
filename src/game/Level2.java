@@ -38,7 +38,8 @@ public class Level2 extends GameLevel {
         // coins higher (forces jumping)
         coinLine(-50f, -0.5f, 5, 2.2f);
         // first monster
-        new Monster(this, new Vec2(-55f, -5.0f), -65f, -45f);
+        Monster m1 = new Monster(this, new Vec2(-55f, -5.0f), -65f, -45f);
+        m1.setSpeed(game.getMonsterSpeed());
 
 
         // more bushes
@@ -48,9 +49,11 @@ public class Level2 extends GameLevel {
         makePlatform(-20f, -1.5f, 3.5f, 0.3f);
 
         //monster 2
-        new Monster(this, new Vec2(-18f, -5.0f), -28f, -8f);
+        Monster m2 = new Monster(this, new Vec2(-18f, -5.0f), -28f, -8f);
+        m2.setSpeed(game.getMonsterSpeed());
 
-        new Monster(this, new Vec2(25f, -3f), 20f, 30f);
+        Monster m3a = new Monster(this, new Vec2(25f, -3f), 20f, 30f);
+        m3a.setSpeed(game.getMonsterSpeed());
 
         new spikeBush(this, new Vec2(0f, -5.0f));
         makePlatform(10f, -2.2f, 2.5f, 0.3f);
@@ -59,7 +62,8 @@ public class Level2 extends GameLevel {
         makePlatform(25f, -1.0f, 2.5f, 0.3f);
 
         // monster 3
-        new Monster(this, new Vec2(20f, -5.0f), 10f, 30f);
+        Monster m3 = new Monster(this, new Vec2(20f, -5.0f), 10f, 30f);
+        m3.setSpeed(game.getMonsterSpeed());
 
         makePlatform(35f, -0.5f, 2.5f, 0.3f);
 
@@ -69,7 +73,8 @@ public class Level2 extends GameLevel {
         makePipe(55f, -3.8f, 1.8f, 3.0f);
 
         // monster 4
-        new Monster(this, new Vec2(58f, -5.0f), 50f, 68f);
+        Monster m4 = new Monster(this, new Vec2(58f, -5.0f), 50f, 68f);
+        m4.setSpeed(game.getMonsterSpeed());
 
         makePipe(65f, -4.2f, 1.4f, 2.5f);
 
@@ -79,13 +84,15 @@ public class Level2 extends GameLevel {
         makePlatform(90f, -1.5f, 4.0f, 0.3f);
 
         // monster 5
-        new Monster(this, new Vec2(85f, -5.0f), 75f, 95f);
+        Monster m5 = new Monster(this, new Vec2(85f, -5.0f), 75f, 95f);
+        m5.setSpeed(game.getMonsterSpeed());
 
         // portal
         new Portal(this, new Vec2(120f, -4.5f));
 
         //monster 6
-        new Monster(this, new Vec2(110f, -5.0f), 100f, 118f);
+        Monster m6 = new Monster(this, new Vec2(110f, -5.0f), 100f, 118f);
+        m6.setSpeed(game.getMonsterSpeed());
 
         // invisible walls
         Shape wallShape = new BoxShape(0.5f, 50f);
@@ -99,22 +106,6 @@ public class Level2 extends GameLevel {
         rightWall.setPosition(new Vec2(140f, 0f));
         rightWall.setFillColor(new Color(0,0,0,0));
         rightWall.setLineColor(new Color(0,0,0,0));
-
-        this.addStepListener(new StepListener() {
-            @Override
-            public void preStep(StepEvent e) {
-                for (DynamicBody b : Level2.this.getDynamicBodies()) {
-                    if (b instanceof Monster m) {
-                        m.chase(player);
-                    }
-                }
-            }
-
-            @Override
-            public void postStep(StepEvent e) {
-                // not used
-            }
-        });
 
         this.addStepListener(new StepListener() {
             @Override

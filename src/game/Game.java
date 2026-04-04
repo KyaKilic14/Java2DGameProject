@@ -364,6 +364,7 @@ public class Game {
     private static class GameView extends UserView implements StepListener {
 
         private final Image background;
+        private final World world;
 
         // who the camera follows
         private final summonWizard hero;
@@ -379,6 +380,7 @@ public class Game {
 
         public GameView(World world, summonWizard hero, int width, int height) {
             super(world, width, height);
+            this.world = world;
             this.hero = hero;
             background = new javax.swing.ImageIcon("data/background.png").getImage();
         }
@@ -421,10 +423,17 @@ public class Game {
 
             g.drawString("Score: " + hero.getScore(), 10, 20);
             g.drawString("Lives: " + hero.getLives(), 10, 40);
+            int monsterCount = 0;
+            for (DynamicBody b : world.getDynamicBodies()) {
+                if (b instanceof Monster) {
+                    monsterCount++;
+                }
+            }
+            g.drawString("Monsters: " + monsterCount, 10, 60);
 
             // simple health bar -------------------
             int barX = 10;
-            int barY = 60;
+            int barY = 80;
             int barW = 160;
             int barH = 12;
 
@@ -487,6 +496,17 @@ public class Game {
                 return 35;   // stronger (~1/3 HP)
             default:
                 return 25;   // current normal
+        }
+    }
+
+    public float getMonsterSpeed() {
+        switch (difficulty) {
+            case "Easy":
+                return 2.0f;
+            case "Hard":
+                return 5.0f;
+            default:
+                return 3.5f;
         }
     }
 

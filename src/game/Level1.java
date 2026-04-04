@@ -46,7 +46,8 @@ public class Level1 extends GameLevel {
         // SECTION 3: mixed platform heights
         new spikeBush(this, new Vec2(2f, -5.0f));
         makePlatform(this, 10f, -2.1f, 2.8f, 0.35f);
-        new Monster(this, new Vec2(12f, -5.0f), 6f, 18f);
+        Monster m1 = new Monster(this, new Vec2(12f, -5.0f), 6f, 18f);
+        m1.setSpeed(game.getMonsterSpeed());
         coinLine(7.5f, -0.7f, 4, 1.8f);
 
         new spikeBush(this, new Vec2(24f, -5.0f));
@@ -69,7 +70,8 @@ public class Level1 extends GameLevel {
         coinLine(58.5f, -0.6f, 2, 1.2f);
 
         makePlatform(this, 68f, -1.2f, 2.2f, 0.35f);
-        new Monster(this, new Vec2(-66f, -5.0f), -64f, -48f);
+        Monster m2 = new Monster(this, new Vec2(-66f, -5.0f), -64f, -48f);
+        m2.setSpeed(game.getMonsterSpeed());
         coinLine(66.5f, -0.2f, 2, 1.2f);
 
         // SECTION 4: pipe zone
@@ -88,7 +90,8 @@ public class Level1 extends GameLevel {
         // SECTION 5: final stretch
         new spikeBush(this, new Vec2(118f, -5.0f));
         makePlatform(this, 128f, -2.0f, 3.0f, 0.35f);
-        new Monster(this, new Vec2(182f, -5.0f), 174f, 188f);
+        Monster m3 = new Monster(this, new Vec2(182f, -5.0f), 174f, 188f);
+        m3.setSpeed(game.getMonsterSpeed());
 
         new spikeBush(this, new Vec2(144f, -5.0f));
         new spikeBush(this, new Vec2(147f, -5.0f));

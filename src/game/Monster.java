@@ -33,7 +33,7 @@ public class Monster extends DynamicBody implements StepListener {
         world.addStepListener(this);
 
         this.damage = 25;
-        this.speed = 3.5f;
+        this.speed = 0;
         this.chaseRange = 12f;
         this.jumpStrength = 10f;
         this.leftBound = leftBound;
