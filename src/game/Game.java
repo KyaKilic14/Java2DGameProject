@@ -151,7 +151,7 @@ public class Game {
         // Attach input to the view (more reliable than frame-only)
         view.addKeyListener(controller);
         view.setFocusable(true);
-        // Mouse listener for MENU button (top-right corner)
+        // Mouse listener for MENU button and shooting
         view.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -170,7 +170,19 @@ public class Game {
 
                 if (insideMenu) {
                     showMenu();
+                    return;
                 }
+
+                // Fire projectile toward mouse world position
+                Vec2 mouseWorld = view.screenToWorld(x, y);
+                Vec2 heroPos = hero1.getPosition();
+                Vec2 direction = new Vec2(mouseWorld.x - heroPos.x, mouseWorld.y - heroPos.y);
+
+                // Start slightly in front of the hero so it does not instantly collide with them
+                Projectile projectile = new Projectile(level,
+                        new Vec2(heroPos.x, heroPos.y + 0.5f),
+                        direction);
+                projectile.addCollisionListener(new ProjectileCollisionListener(Game.this, hero1));
             }
         });
         // focus is requested again after frame becomes visible (in the constructor)
@@ -385,6 +397,12 @@ public class Game {
             background = new javax.swing.ImageIcon("data/background.png").getImage();
         }
 
+        public Vec2 screenToWorld(int screenX, int screenY) {
+            float worldX = hero.getPosition().x + (screenX - getWidth() / 2.0f) / pixelsPerMeter;
+            float worldY = cameraY + (getHeight() / 2.0f - screenY) / pixelsPerMeter;
+            return new Vec2(worldX, worldY);
+        }
+
         @Override
         protected void paintBackground(Graphics2D g) {
             // Draw a horizontally looping background. The camera follows the hero,
@@ -456,6 +474,28 @@ public class Game {
             g.setColor(Color.WHITE);
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
+
+            // shield bar (blue, half width, below health)
+            int shieldBarX = 10;
+            int shieldBarY = 100;
+            int shieldBarW = 80;
+            int shieldBarH = 10;
+
+            g.setColor(new Color(0, 0, 0, 160));
+            g.fillRect(shieldBarX - 2, shieldBarY - 2, shieldBarW + 4, shieldBarH + 4);
+
+            float shield = hero.getShield();
+            float maxShield = hero.getMaxShield();
+            float shieldFrac = (maxShield <= 0) ? 0 : (shield / maxShield);
+            if (shieldFrac < 0) shieldFrac = 0;
+            if (shieldFrac > 1) shieldFrac = 1;
+
+            g.setColor(Color.BLUE);
+            g.fillRect(shieldBarX, shieldBarY, (int) (shieldBarW * shieldFrac), shieldBarH);
+
+            g.setColor(Color.WHITE);
+            g.drawRect(shieldBarX, shieldBarY, shieldBarW, shieldBarH);
+            g.drawString("SH", shieldBarX + shieldBarW + 10, shieldBarY + shieldBarH);
 
             // MENU button (top-right with outline box)
             int menuX = getWidth() - 100;

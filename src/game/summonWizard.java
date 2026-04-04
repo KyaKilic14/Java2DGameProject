@@ -50,6 +50,8 @@ public class summonWizard extends DynamicBody implements StepListener {
     private int health;
     private int maxHealth;
     private int score;
+    private float shield;
+    private float maxShield;
 
 
     // ----------------------------
@@ -72,6 +74,7 @@ public class summonWizard extends DynamicBody implements StepListener {
 
     /** Invincibility timer: while current time < invincibleUntilMs, damage is ignored. */
     private long invincibleUntilMs;
+    private long lastStepTimeMs;
 
 
     // ----------------------------
@@ -104,6 +107,8 @@ public class summonWizard extends DynamicBody implements StepListener {
         this.lives = 3;
         this.maxHealth = 100;
         this.health = this.maxHealth;
+        this.maxShield = 50f;
+        this.shield = 0f;
 
         // ---- movement tuning ----
         this.walkSpeed = 8.0f;               // tweak this to change run speed
@@ -115,6 +120,7 @@ public class summonWizard extends DynamicBody implements StepListener {
         // (true when you touch ground/platform; false when you jump).
         this.canJump = true;
         this.invincibleUntilMs = 0;
+        this.lastStepTimeMs = System.currentTimeMillis();
 
         // ---- spawn / checkpoint ----
         // Store copies (Vec2 is mutable, so we avoid sharing references).
@@ -224,6 +230,14 @@ public class summonWizard extends DynamicBody implements StepListener {
         return score;
     }
 
+    public float getShield() {
+        return shield;
+    }
+
+    public float getMaxShield() {
+        return maxShield;
+    }
+
 
     // ----------------------------
     //  SETTERS
@@ -265,6 +279,20 @@ public class summonWizard extends DynamicBody implements StepListener {
         this.score = score;
     }
 
+    public void setShield(float shield) {
+        if (shield < 0) {
+            this.shield = 0;
+        } else if (shield > maxShield) {
+            this.shield = maxShield;
+        } else {
+            this.shield = shield;
+        }
+    }
+
+    public void addShield(float amount) {
+        setShield(this.shield + amount);
+    }
+
 
     // ----------------------------
     //  DAMAGE + RESPAWN
@@ -281,7 +309,20 @@ public class summonWizard extends DynamicBody implements StepListener {
             return;
         }
 
-        health -= amount;
+        float remainingDamage = amount;
+
+        // Shield absorbs damage first
+        if (shield > 0) {
+            if (shield >= remainingDamage) {
+                shield -= remainingDamage;
+                remainingDamage = 0;
+            } else {
+                remainingDamage -= shield;
+                shield = 0;
+            }
+        }
+
+        health -= (int) remainingDamage;
 
         // 1 second invincibility after taking damage
         invincibleUntilMs = System.currentTimeMillis() + 1000;
@@ -309,6 +350,7 @@ public class summonWizard extends DynamicBody implements StepListener {
         setPosition(new Vec2(spawnPoint.x, spawnPoint.y));
         setLinearVelocity(new Vec2(0, 0));
         setAngularVelocity(0);
+        shield = 0;
 
         // Reset sprite visuals on respawn.
         wizardSprite.setScale(NORMAL_SPRITE_SCALE);
@@ -322,6 +364,19 @@ public class summonWizard extends DynamicBody implements StepListener {
     public void preStep(StepEvent e) {
         setAngle(0);
         setAngularVelocity(0);
+
+        // Shield slowly drains over 10 seconds when full.
+        long now = System.currentTimeMillis();
+        float dt = (now - lastStepTimeMs) / 1000.0f;
+        lastStepTimeMs = now;
+
+        if (shield > 0) {
+            float shieldDrainPerSecond = maxShield / 10.0f;
+            shield -= shieldDrainPerSecond * dt;
+            if (shield < 0) {
+                shield = 0;
+            }
+        }
 
         // Flip the sprite based on current horizontal movement.
         // Using velocity avoids rapid flip-flopping caused by key repeat.
