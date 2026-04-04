@@ -31,6 +31,7 @@ public class Game {
     private RespawnOverlay respawnOverlay;
     private boolean waitingToRespawn = false;
     private LevelCompleteOverlay levelCompleteOverlay;
+    private EndGameOverlay endGameOverlay;
     private GameView view;
     private JFrame frame;
     private MenuOverlay menuOverlay;
@@ -95,7 +96,12 @@ public class Game {
         // same level-complete menu before moving on.
         hero1.addCollisionListener(new PortalListener(level, () -> {
             level.stop();
-            showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
+
+            if (level.getNextLevel() == null) {
+                showEndGameScreen(hero1.getScore(), hero1.getLives(), difficulty);
+            } else {
+                showLevelCompleteScreen(hero1.getScore(), hero1.getLives());
+            }
         }));
 
         // Custom view (draws background + HUD)
@@ -121,6 +127,12 @@ public class Game {
         levelCompleteOverlay = new LevelCompleteOverlay(() -> {
             goToNextLevel();
         });
+
+        endGameOverlay = new EndGameOverlay(() -> {
+            restartGame();
+        });
+        endGameOverlay.setFocusable(false);
+        endGameOverlay.setVisible(false);
 
         menuOverlay = new MenuOverlay(
                 () -> {
@@ -256,6 +268,51 @@ public class Game {
         }
     }
 
+    private void showEndGameScreen(int score, int lives, String difficulty) {
+        endGameOverlay.setStats(score, lives, difficulty);
+
+        if (frame != null) {
+            frame.setGlassPane(endGameOverlay);
+        }
+
+        endGameOverlay.setVisible(true);
+        endGameOverlay.focusButton();
+    }
+
+    private void hideEndGameScreen() {
+        endGameOverlay.setVisible(false);
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
+    }
+
+    private void restartGame() {
+        checkpointStates.clear();
+        checkpointLabels.clear();
+        collectedCoinIDs.clear();
+        difficulty = "Normal";
+
+        if (frame != null) {
+            frame.dispose();
+        }
+
+        currentLevel = new Level1(this);
+        currentLevel.setGravity(20f);
+        frame = getJFrame(currentLevel);
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationByPlatform(true);
+        frame.setResizable(false);
+        frame.pack();
+        frame.setVisible(true);
+
+        if (view != null) {
+            view.requestFocusInWindow();
+        }
+
+        currentLevel.start();
+    }
+
     public void goToNextLevel() {
 
         // Ignore repeated calls while a level transition is already happening.
@@ -268,10 +325,11 @@ public class Game {
         GameLevel next = currentLevel.getNextLevel();
 
         // If there is no next level, keep the current level stopped and show the end screen.
+        // If there is no next level, the game is finished.
         if (next == null) {
             currentLevel.stop();
             System.out.println("Game complete!");
-            showLevelCompleteScreen(currentLevel.player.getScore(), currentLevel.player.getLives());
+            showEndGameScreen(currentLevel.player.getScore(), currentLevel.player.getLives(), difficulty);
             switchingLevel = false;
             return;
         }
