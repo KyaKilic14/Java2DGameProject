@@ -24,6 +24,9 @@ public class Monster extends DynamicBody implements StepListener {
     private float rightBound;
     private boolean movingRight = true;
     private long lastJumpTime;
+    private int hitsRemaining;
+    private boolean dying;
+    private long deathStartTimeMs;
 
     public Monster(World world, Vec2 position, float leftBound, float rightBound) {
         super(world, MONSTER_SHAPE);
@@ -39,6 +42,9 @@ public class Monster extends DynamicBody implements StepListener {
         this.leftBound = leftBound;
         this.rightBound = rightBound;
         this.lastJumpTime = 0;
+        this.hitsRemaining = 3 + (int) (Math.random() * 7); // 3 to 9 hits
+        this.dying = false;
+        this.deathStartTimeMs = 0;
     }
 
     public int getDamage() {
@@ -47,6 +53,30 @@ public class Monster extends DynamicBody implements StepListener {
 
     public void setDamage(int damage) {
         this.damage = damage;
+    }
+
+    public boolean isDying() {
+        return dying;
+    }
+
+    public void takeProjectileHit(summonWizard hero) {
+        if (dying) {
+            return;
+        }
+
+        hitsRemaining--;
+
+        if (hitsRemaining <= 0) {
+            startDeath(hero);
+        }
+    }
+
+    private void startDeath(summonWizard hero) {
+        dying = true;
+        deathStartTimeMs = System.currentTimeMillis();
+        setGravityScale(0);
+        setLinearVelocity(new Vec2(0, 0));
+        hero.setShield(hero.getMaxShield());
     }
 
     public float getSpeed() {
@@ -58,6 +88,9 @@ public class Monster extends DynamicBody implements StepListener {
     }
 
     public void patrol() {
+        if (dying) {
+            return;
+        }
         Vec2 position = getPosition();
 
         if (movingRight) {
@@ -74,6 +107,9 @@ public class Monster extends DynamicBody implements StepListener {
     }
 
     public void chase(summonWizard hero) {
+        if (dying) {
+            return;
+        }
         Vec2 monsterPos = getPosition();
         Vec2 heroPos = hero.getPosition();
 
@@ -102,6 +138,24 @@ public class Monster extends DynamicBody implements StepListener {
     }
     @Override
     public void preStep(StepEvent e) {
+        if (dying) {
+            long elapsedMs = System.currentTimeMillis() - deathStartTimeMs;
+            float progress = elapsedMs / 1000.0f;
+
+            setLinearVelocity(new Vec2(0, 0));
+            setAngle((float) (Math.PI * 2 * progress));
+
+            var img = getImages().isEmpty() ? null : getImages().get(0);
+            if (img != null) {
+                img.setScale(Math.max(0f, 1.0f - progress));
+            }
+
+            if (progress >= 1.0f) {
+                destroy();
+            }
+            return;
+        }
+
         setAngle(0);
         setAngularVelocity(0);
     }

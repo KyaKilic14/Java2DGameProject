@@ -490,7 +490,7 @@ public class Game {
             if (shieldFrac < 0) shieldFrac = 0;
             if (shieldFrac > 1) shieldFrac = 1;
 
-            g.setColor(Color.BLUE);
+            g.setColor(new Color(100, 200, 255));
             g.fillRect(shieldBarX, shieldBarY, (int) (shieldBarW * shieldFrac), shieldBarH);
 
             g.setColor(Color.WHITE);

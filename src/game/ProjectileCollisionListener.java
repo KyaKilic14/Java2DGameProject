@@ -16,16 +16,8 @@ public class ProjectileCollisionListener implements CollisionListener {
     @Override
     public void collide(CollisionEvent e) {
 
-        // If projectile hits a monster
         if (e.getOtherBody() instanceof Monster monster) {
-
-            // Destroy monster
-            monster.destroy();
-
-            // Give shield reward
-            hero.addShield(15);
-
-            // Destroy projectile
+            monster.takeProjectileHit(hero);
             e.getReportingBody().destroy();
         }
     }
