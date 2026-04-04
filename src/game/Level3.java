@@ -78,7 +78,14 @@ public class Level3 extends GameLevel {
         makePlatform(66f, -1.7f, 3.8f, 0.3f);
         Monster m6 = new Monster(this, new Vec2(68f, -5.0f), 62f, 74f);
         m6.setSpeed(game.getMonsterSpeed());
+
         coinLine(63f, -0.6f, 5, 1.4f);
+
+        // automatic checkpoint trigger (mid level)
+        Checkpoint cp1 = new Checkpoint(this, new Vec2(78f, 0f));
+        cp1.setGame(game);
+        cp1.setLabel("Level 3 - Mid");
+        cp1.setPlayer(player);
 
         // harder staircase
         makePlatform(82f, -2.6f, 2.0f, 0.3f);
@@ -102,7 +109,14 @@ public class Level3 extends GameLevel {
         new spikeBush(this, new Vec2(136f, -5.0f));
         new spikeBush(this, new Vec2(140f, -5.0f));
         makePlatform(150f, -1.2f, 4.2f, 0.3f);
+
         coinLine(146f, -0.2f, 6, 1.3f);
+
+        // automatic checkpoint trigger (late level)
+        Checkpoint cp2 = new Checkpoint(this, new Vec2(160f, 0f));
+        cp2.setGame(game);
+        cp2.setLabel("Level 3 - Late");
+        cp2.setPlayer(player);
 
         Monster m9 = new Monster(this, new Vec2(170f, -5.0f), 162f, 176f);
         m9.setSpeed(game.getMonsterSpeed());

@@ -12,7 +12,7 @@ public class MenuOverlay extends JPanel {
     private final JButton volumeButton;
     private final JButton difficultyButton;
 
-    public MenuOverlay(Runnable onResume, Runnable onSave, Runnable onLoad,
+    public MenuOverlay(Runnable onResume, Runnable onCheckpoints, Runnable onSave, Runnable onLoad,
                        Runnable onDifficulty, String currentDifficulty) {
 
         setOpaque(false);
@@ -72,6 +72,7 @@ public class MenuOverlay extends JPanel {
         difficultyButton.setFocusPainted(false);
 
         resumeButton.addActionListener(e -> onResume.run());
+        checkpointsButton.addActionListener(e -> onCheckpoints.run());
         saveButton.addActionListener(e -> onSave.run());
         loadButton.addActionListener(e -> onLoad.run());
         difficultyButton.addActionListener(e -> {

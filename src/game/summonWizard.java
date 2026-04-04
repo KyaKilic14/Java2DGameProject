@@ -259,6 +259,12 @@ public class summonWizard extends DynamicBody implements StepListener {
         this.lastCheckPoint = new Vec2(lastCheckPoint.x, lastCheckPoint.y);
     }
 
+    // Called when the player touches a checkpoint
+    public void activateCheckpoint(Vec2 checkpointPos) {
+        this.lastCheckPoint = new Vec2(checkpointPos.x, checkpointPos.y);
+        this.spawnPoint = new Vec2(checkpointPos.x, checkpointPos.y);
+    }
+
     public void setCanJump(boolean canJump) {
         this.canJump = canJump;
     }

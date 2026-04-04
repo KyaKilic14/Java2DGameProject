@@ -69,6 +69,12 @@ public class Level2 extends GameLevel {
 
         coinArc(35f, -0.5f);
 
+        // automatic checkpoint trigger (mid level)
+        Checkpoint cp1 = new Checkpoint(this, new Vec2(45f, 0f));
+        cp1.setGame(game);
+        cp1.setLabel("Level 2 - Mid");
+        cp1.setPlayer(player);
+
         // pipe section
         makePipe(55f, -3.8f, 1.8f, 3.0f);
 
@@ -86,6 +92,12 @@ public class Level2 extends GameLevel {
         // monster 5
         Monster m5 = new Monster(this, new Vec2(85f, -5.0f), 75f, 95f);
         m5.setSpeed(game.getMonsterSpeed());
+
+        // automatic checkpoint trigger (late level)
+        Checkpoint cp2 = new Checkpoint(this, new Vec2(100f, 0f));
+        cp2.setGame(game);
+        cp2.setLabel("Level 2 - Late");
+        cp2.setPlayer(player);
 
         // portal
         new Portal(this, new Vec2(120f, -4.5f));

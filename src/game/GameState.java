@@ -11,6 +11,9 @@ public class GameState implements Serializable {
     private int score;
     private int lives;
     private int health;
+    private float shield;
+    private float maxShield;
+    private String difficulty;
 
     // store collected coin positions as strings like "12.0,-3.5"
     private ArrayList<String> collectedCoins;
@@ -65,6 +68,30 @@ public class GameState implements Serializable {
 
     public void setHealth(int health) {
         this.health = health;
+    }
+
+    public float getShield() {
+        return shield;
+    }
+
+    public void setShield(float shield) {
+        this.shield = shield;
+    }
+
+    public float getMaxShield() {
+        return maxShield;
+    }
+
+    public void setMaxShield(float maxShield) {
+        this.maxShield = maxShield;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
     }
 
     public ArrayList<String> getCollectedCoins() {

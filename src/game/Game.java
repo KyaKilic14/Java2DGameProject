@@ -38,6 +38,8 @@ public class Game {
     private boolean switchingLevel = false;
     private ArrayList<String> collectedCoinIDs = new ArrayList<>();
     private String difficulty = "Normal";
+    private ArrayList<GameState> checkpointStates = new ArrayList<>();
+    private ArrayList<String> checkpointLabels = new ArrayList<>();
 
     public Game() {
 
@@ -128,6 +130,7 @@ public class Game {
                         view.requestFocusInWindow();
                     }
                 },
+                () -> showCheckpointChooser(),
                 () -> saveGame(),
                 () -> loadGame(),
                 () -> cycleDifficulty(),
@@ -178,23 +181,25 @@ public class Game {
                 Vec2 heroPos = hero1.getPosition();
                 Vec2 direction = new Vec2(mouseWorld.x - heroPos.x, mouseWorld.y - heroPos.y);
 
-                // Prevent shooting backwards. If the hero is moving/facing right,
-                // force the projectile to go right. If moving/facing left, force it left.
+                // Use movement direction only when the hero is actually moving.
+                // If standing still, let the mouse decide the shot direction.
                 float playerVelX = hero1.getLinearVelocity().x;
+                float facingDeadzone = 0.1f;
 
-                if (playerVelX >= 0) {
+                if (playerVelX > facingDeadzone) {
+                    // moving right: do not allow the shot to go left
                     if (direction.x < 0) {
                         direction.x = Math.abs(direction.x);
                     }
-                } else {
+                } else if (playerVelX < -facingDeadzone) {
+                    // moving left: do not allow the shot to go right
                     if (direction.x > 0) {
                         direction.x = -Math.abs(direction.x);
                     }
                 }
 
-                // Spawn slightly in front of the hero so the projectile does not
-                // get stuck on the player when shooting left.
-                float offsetX = (playerVelX >= 0) ? 1.0f : -1.0f;
+                // Spawn the projectile on the same side it will actually travel.
+                float offsetX = (direction.x >= 0) ? 1.0f : -1.0f;
 
                 Projectile projectile = new Projectile(level,
                         new Vec2(heroPos.x + offsetX, heroPos.y + 0.5f),
@@ -327,6 +332,9 @@ public class Game {
         state.setScore(currentLevel.player.getScore());
         state.setLives(currentLevel.player.getLives());
         state.setHealth(currentLevel.player.getHealth());
+        state.setShield(currentLevel.player.getShield());
+        state.setMaxShield(currentLevel.player.getMaxShield());
+        state.setDifficulty(difficulty);
         state.setCollectedCoins(new ArrayList<>(collectedCoinIDs));
 
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("savegame.dat"))) {
@@ -344,6 +352,7 @@ public class Game {
             GameState state = (GameState) in.readObject();
 
             collectedCoinIDs = new ArrayList<>(state.getCollectedCoins());
+            difficulty = state.getDifficulty();
             GameLevel loadedLevel;
             if (state.getLevelNumber() == 1) {
                 loadedLevel = new Level1(this);
@@ -372,9 +381,8 @@ public class Game {
             currentLevel.player.setPosition(new org.jbox2d.common.Vec2(state.getPlayerX(), state.getPlayerY()));
             currentLevel.player.setLives(state.getLives());
             currentLevel.player.setHealth(state.getHealth());
-
-            int scoreToRestore = state.getScore();
-            currentLevel.player.setScore(state.getScore()); // uses a setter instead
+            currentLevel.player.setShield(state.getShield());
+            currentLevel.player.setScore(state.getScore());
 
             currentLevel.start();
 
@@ -458,6 +466,29 @@ public class Game {
 
             g.drawString("Score: " + hero.getScore(), 10, 20);
             g.drawString("Lives: " + hero.getLives(), 10, 40);
+
+            // Show a short message when a checkpoint has just been activated.
+            boolean showCheckpointMessage = false;
+            Checkpoint nextCheckpoint = null;
+            float nextCheckpointDx = Float.MAX_VALUE;
+
+            for (StaticBody b : world.getStaticBodies()) {
+                if (b instanceof Checkpoint checkpoint) {
+                    if (checkpoint.shouldShowMessage()) {
+                        showCheckpointMessage = true;
+                    }
+
+                    // Find the nearest checkpoint ahead of the player that has not been activated yet.
+                    if (!checkpoint.isActivated()) {
+                        float dx = checkpoint.getPosition().x - hero.getPosition().x;
+                        if (dx >= 0 && dx < nextCheckpointDx) {
+                            nextCheckpointDx = dx;
+                            nextCheckpoint = checkpoint;
+                        }
+                    }
+                }
+            }
+
             int monsterCount = 0;
             for (DynamicBody b : world.getDynamicBodies()) {
                 if (b instanceof Monster) {
@@ -465,6 +496,41 @@ public class Game {
                 }
             }
             g.drawString("Monsters: " + monsterCount, 10, 60);
+
+            // Draw a small checkpoint arrow near the top of the screen to hint at
+            // the next automatic checkpoint location.
+            if (nextCheckpoint != null) {
+                int arrowScreenX = Math.round(getWidth() / 2.0f
+                        + (nextCheckpoint.getPosition().x - hero.getPosition().x) * pixelsPerMeter);
+                int arrowY = 18;
+
+                // Keep the arrow on-screen.
+                if (arrowScreenX < 20) {
+                    arrowScreenX = 20;
+                }
+                if (arrowScreenX > getWidth() - 20) {
+                    arrowScreenX = getWidth() - 20;
+                }
+
+                g.setColor(new Color(255, 255, 255, 210));
+
+                // Arrow head
+                int[] xs = {arrowScreenX - 8, arrowScreenX + 8, arrowScreenX};
+                int[] ys = {arrowY, arrowY, arrowY + 12};
+                g.fillPolygon(xs, ys, 3);
+
+                // Small stem
+                g.fillRect(arrowScreenX - 2, arrowY - 10, 4, 10);
+            }
+
+            // Show "Checkpoint saved" for a short time after activation.
+            if (showCheckpointMessage) {
+                g.setColor(Color.WHITE);
+                String text = "Checkpoint saved";
+                int textX = (getWidth() / 2) - 70;
+                int textY = 55;
+                g.drawString(text, textX, textY);
+            }
 
             // simple health bar -------------------
             int barX = 10;
@@ -591,6 +657,99 @@ public class Game {
 
     public boolean isCoinCollected(String id) {
         return collectedCoinIDs.contains(id);
+    }
+
+    private GameState createSnapshot() {
+        GameState state = new GameState();
+        state.setLevelNumber(getCurrentLevelNumber());
+        state.setPlayerX(currentLevel.player.getPosition().x);
+        state.setPlayerY(currentLevel.player.getPosition().y);
+        state.setScore(currentLevel.player.getScore());
+        state.setLives(currentLevel.player.getLives());
+        state.setHealth(currentLevel.player.getHealth());
+        state.setShield(currentLevel.player.getShield());
+        state.setMaxShield(currentLevel.player.getMaxShield());
+        state.setDifficulty(difficulty);
+        state.setCollectedCoins(new ArrayList<>(collectedCoinIDs));
+        return state;
+    }
+
+    public void saveCheckpointState(String label) {
+        GameState snapshot = createSnapshot();
+        checkpointStates.add(snapshot);
+        checkpointLabels.add(label);
+    }
+
+    public ArrayList<String> getCheckpointLabels() {
+        return new ArrayList<>(checkpointLabels);
+    }
+
+    public void showCheckpointChooser() {
+        if (checkpointLabels.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "No checkpoints saved yet.");
+            return;
+        }
+
+        Object selection = JOptionPane.showInputDialog(
+                frame,
+                "Choose a checkpoint:",
+                "Checkpoints",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                checkpointLabels.toArray(),
+                checkpointLabels.get(checkpointLabels.size() - 1)
+        );
+
+        if (selection == null) {
+            return;
+        }
+
+        int index = checkpointLabels.indexOf(selection.toString());
+        if (index >= 0) {
+            loadCheckpointState(index);
+        }
+    }
+
+    public void loadCheckpointState(int index) {
+        if (index < 0 || index >= checkpointStates.size()) {
+            return;
+        }
+
+        GameState state = checkpointStates.get(index);
+        collectedCoinIDs = new ArrayList<>(state.getCollectedCoins());
+        difficulty = state.getDifficulty();
+
+        GameLevel loadedLevel;
+        if (state.getLevelNumber() == 1) {
+            loadedLevel = new Level1(this);
+        } else if (state.getLevelNumber() == 2) {
+            loadedLevel = new Level2(this);
+        } else {
+            loadedLevel = new Level3(this);
+        }
+
+        loadedLevel.setGravity(20f);
+
+        if (frame != null) {
+            frame.dispose();
+        }
+
+        currentLevel = loadedLevel;
+        frame = getJFrame(currentLevel);
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationByPlatform(true);
+        frame.setResizable(false);
+        frame.pack();
+        frame.setVisible(true);
+
+        currentLevel.player.setPosition(new Vec2(state.getPlayerX(), state.getPlayerY()));
+        currentLevel.player.setLives(state.getLives());
+        currentLevel.player.setHealth(state.getHealth());
+        currentLevel.player.setShield(state.getShield());
+        currentLevel.player.setScore(state.getScore());
+
+        currentLevel.start();
     }
 
     private void hideMenu() {

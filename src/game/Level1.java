@@ -74,6 +74,12 @@ public class Level1 extends GameLevel {
         m2.setSpeed(game.getMonsterSpeed());
         coinLine(66.5f, -0.2f, 2, 1.2f);
 
+        // automatic checkpoint trigger
+        Checkpoint cp1 = new Checkpoint(this, new Vec2(80f, 0f));
+        cp1.setGame(game);
+        cp1.setLabel("Level 1 - Mid");
+        cp1.setPlayer(player);
+
         // SECTION 4: pipe zone
         makePipe(this, 60f, -3.6f, 2.0f, 3.2f);
         makePipe(this, 72f, -4.2f, 1.6f, 2.6f);
