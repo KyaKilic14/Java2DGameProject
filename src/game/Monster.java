@@ -7,6 +7,14 @@ import city.cs.engine.StepEvent;
 import city.cs.engine.StepListener;
 import city.cs.engine.World;
 import org.jbox2d.common.Vec2;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
+import javax.sound.sampled.LineListener;
+import javax.sound.sampled.AudioFormat;
+import java.io.File;
+import java.io.ByteArrayInputStream;
 
 public class Monster extends DynamicBody implements StepListener {
 
@@ -15,6 +23,21 @@ public class Monster extends DynamicBody implements StepListener {
 
     private static final BodyImage MONSTER_IMAGE =
             new BodyImage("data/monster.png", 3.5f);
+
+    private static final CachedSound DEATH_SOUND = loadSound("data/dieSound.wav");
+    private static final CachedSound HIT_SOUND = loadSound("data/hitSound.wav");
+
+    private static class CachedSound {
+        final AudioFormat format;
+        final byte[] data;
+        final long frameLength;
+
+        CachedSound(AudioFormat format, byte[] data, long frameLength) {
+            this.format = format;
+            this.data = data;
+            this.frameLength = frameLength;
+        }
+    }
 
     private int damage;
     private float speed;
@@ -68,6 +91,8 @@ public class Monster extends DynamicBody implements StepListener {
 
         if (hitsRemaining <= 0) {
             startDeath(hero);
+        } else {
+            playHitSound();
         }
     }
 
@@ -77,6 +102,65 @@ public class Monster extends DynamicBody implements StepListener {
         setGravityScale(0);
         setLinearVelocity(new Vec2(0, 0));
         hero.setShield(hero.getMaxShield());
+        playDeathSound();
+    }
+
+    private void playDeathSound() {
+        playSoundAsync(DEATH_SOUND);
+    }
+
+    private void playHitSound() {
+        playSoundAsync(HIT_SOUND);
+    }
+
+    private void playSoundAsync(CachedSound sound) {
+        if (sound == null) {
+            return;
+        }
+
+        Thread soundThread = new Thread(() -> {
+            try {
+                ByteArrayInputStream byteStream = new ByteArrayInputStream(sound.data);
+                AudioInputStream audioStream = new AudioInputStream(byteStream, sound.format, sound.frameLength);
+                Clip clip = AudioSystem.getClip();
+
+                clip.addLineListener(new LineListener() {
+                    @Override
+                    public void update(LineEvent event) {
+                        if (event.getType() == LineEvent.Type.STOP) {
+                            clip.close();
+                            try {
+                                audioStream.close();
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }
+                });
+
+                clip.open(audioStream);
+                clip.start();
+            } catch (Exception ex) {
+                System.out.println("Could not play sound: " + ex.getMessage());
+            }
+        });
+
+        soundThread.setDaemon(true);
+        soundThread.start();
+    }
+
+    private static CachedSound loadSound(String path) {
+        try {
+            File soundFile = new File(path);
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(soundFile);
+            AudioFormat format = audioStream.getFormat();
+            byte[] data = audioStream.readAllBytes();
+            long frameLength = data.length / format.getFrameSize();
+            audioStream.close();
+            return new CachedSound(format, data, frameLength);
+        } catch (Exception ex) {
+            System.out.println("Could not preload sound: " + ex.getMessage());
+            return null;
+        }
     }
 
     public float getSpeed() {

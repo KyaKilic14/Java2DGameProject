@@ -1,6 +1,8 @@
 package game;
 
 import city.cs.engine.*;
+import javax.sound.sampled.*;
+import java.io.File;
 
 public class PortalListener implements CollisionListener {
 
@@ -15,9 +17,23 @@ public class PortalListener implements CollisionListener {
     @Override
     public void collide(CollisionEvent e) {
         if (e.getOtherBody() instanceof Portal) {
-
+            playTeleportSound();
             onLevelComplete.run();  // tell Game "level complete"
             world.stop();           // optional pause
         }
+    }
+
+    private void playTeleportSound() {
+        new Thread(() -> {
+            try {
+                File soundFile = new File("data/teleport.wav");
+                AudioInputStream audioStream = AudioSystem.getAudioInputStream(soundFile);
+                Clip clip = AudioSystem.getClip();
+                clip.open(audioStream);
+                clip.start();
+            } catch (Exception e) {
+                System.out.println("Could not play teleport sound: " + e.getMessage());
+            }
+        }).start();
     }
 }
