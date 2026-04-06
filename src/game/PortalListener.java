@@ -26,6 +26,8 @@ public class PortalListener implements CollisionListener {
     private void playTeleportSound() {
         new Thread(() -> {
             try {
+                if (Game.soundMuted) return;
+
                 File soundFile = new File("data/teleport.wav");
                 AudioInputStream audioStream = AudioSystem.getAudioInputStream(soundFile);
                 Clip clip = AudioSystem.getClip();

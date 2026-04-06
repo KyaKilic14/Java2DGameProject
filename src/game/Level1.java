@@ -153,6 +153,11 @@ public class Level1 extends GameLevel {
         return new Level2(game);
     }
 
+    @Override
+    public Color getBackgroundTint() {
+        return new Color(0, 0, 0, 0);
+    }
+
     // --------------------
     // Helpers (private)
     // --------------------

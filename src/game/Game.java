@@ -39,6 +39,7 @@ public class Game {
     private boolean switchingLevel = false;
     private ArrayList<String> collectedCoinIDs = new ArrayList<>();
     private String difficulty = "Normal";
+    public static boolean soundMuted = false;
     private ArrayList<GameState> checkpointStates = new ArrayList<>();
     private ArrayList<String> checkpointLabels = new ArrayList<>();
 
@@ -145,6 +146,7 @@ public class Game {
                 () -> showCheckpointChooser(),
                 () -> saveGame(),
                 () -> loadGame(),
+                () -> toggleMute(),
                 () -> cycleDifficulty(),
                 difficulty
         );
@@ -515,6 +517,15 @@ public class Game {
             for (int x = -shift - tileW; x < getWidth() + tileW; x += tileW) {
                 g.drawImage(background, x, 0, tileW, tileH, this);
             }
+
+            // apply a per-level tint over the background so each level feels different
+            if (world instanceof GameLevel gameLevel) {
+                Color tint = gameLevel.getBackgroundTint();
+                if (tint != null && tint.getAlpha() > 0) {
+                    g.setColor(tint);
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                }
+            }
         }
 
         @Override
@@ -701,6 +712,15 @@ public class Game {
         }
 
         JOptionPane.showMessageDialog(frame, "Difficulty set to: " + difficulty);
+    }
+
+    public boolean isSoundMuted() {
+        return soundMuted;
+    }
+
+    private void toggleMute() {
+        soundMuted = !soundMuted;
+        JOptionPane.showMessageDialog(frame, soundMuted ? "Sound: OFF" : "Sound: ON");
     }
 
     private void showMenu() {

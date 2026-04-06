@@ -1,7 +1,9 @@
+
 package game;
 
 import city.cs.engine.World;
 import org.jbox2d.common.Vec2;
+import java.awt.Color;
 
 /**
  * Parent class for all game levels.
@@ -30,4 +32,8 @@ public abstract class GameLevel extends World {
      * Returns the next level.
      */
     public abstract GameLevel getNextLevel();
+    /**
+     * Returns the background tint for this level.
+     */
+    public abstract Color getBackgroundTint();
 }

@@ -114,7 +114,7 @@ public class Monster extends DynamicBody implements StepListener {
     }
 
     private void playSoundAsync(CachedSound sound) {
-        if (sound == null) {
+        if (sound == null || Game.soundMuted) {
             return;
         }
 
