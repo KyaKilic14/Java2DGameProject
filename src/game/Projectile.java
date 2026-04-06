@@ -6,18 +6,21 @@ import city.cs.engine.Shape;
 import city.cs.engine.World;
 import java.awt.Color;
 import org.jbox2d.common.Vec2;
+import city.cs.engine.BodyImage;
 
 public class Projectile extends DynamicBody {
 
     private static final Shape PROJECTILE_SHAPE = new CircleShape(0.35f);
+    private static final BodyImage PROJECTILE_IMAGE = new BodyImage("data/orb.png", 1.8f);
     private static final float PROJECTILE_SPEED = 20f;
 
     public Projectile(World world, Vec2 startPosition, Vec2 direction) {
         super(world, PROJECTILE_SHAPE);
 
         setPosition(startPosition);
-        setFillColor(Color.CYAN);
-        setLineColor(Color.WHITE);
+        addImage(PROJECTILE_IMAGE);
+        setFillColor(new Color(0, 0, 0, 0));
+        setLineColor(new Color(0, 0, 0, 0));
         setGravityScale(0);
 
         // Normalize the direction so the projectile always travels
