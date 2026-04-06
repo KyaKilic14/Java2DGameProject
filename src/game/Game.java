@@ -45,14 +45,14 @@ public class Game {
 
     public Game() {
 
-        // 1) Create the first level (Level1 extends GameLevel, which extends World)
+        // Create the first level.
         currentLevel = new Level1(this);
         GameLevel level = currentLevel;
 
-        // gravity strength for this level
+        // Set gravity for the current level.
         level.setGravity(20f);
 
-        // 2) Build window + player + view for the current level
+        // Build the game window and view.
         frame = getJFrame(level);
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -63,24 +63,24 @@ public class Game {
 
 
 
-        // Focus the view so KeyListener receives WASD/arrow keys
+        // Give keyboard focus to the game view.
         if (view != null) {
             view.requestFocusInWindow();
         }
 
-        // Debug viewer shows hitboxes (useful while developing)
+        // Debug viewer shows hitboxes during testing.
         JFrame debugView = new DebugViewer(level, 500, 500);
 
-        // Start physics engine
+        // Start the physics simulation.
         level.start();
     }
 
-    // Creates the window and attaches the player + controller
+    // Builds the main game window for the current level.
     private JFrame getJFrame(GameLevel level) {
 
-        // Create player
+        // Get the level player.
         summonWizard hero1 = level.player;
-        // attach landing detection, didn't allow hero to jump more than once
+        // Attach player collision listeners.
         hero1.addCollisionListener(new LandingListener(hero1));
         hero1.addCollisionListener(new ConsumablePickup(hero1, this));
         hero1.addCollisionListener(new BushDamageListener(hero1));
@@ -92,9 +92,7 @@ public class Game {
             showRespawnScreen();
         });
 
-        // Portal handling is controlled here in Game.java for ALL levels.
-        // When the player touches a portal, stop the current level and show the
-        // same level-complete menu before moving on.
+        // Handle portal collisions here so level flow stays centralised.
         hero1.addCollisionListener(new PortalListener(level, () -> {
             level.stop();
 
@@ -105,10 +103,10 @@ public class Game {
             }
         }));
 
-        // Custom view (draws background + HUD)
+        // Create the custom view used for background and HUD drawing.
         view = new GameView(level, hero1, 800, 600);
 
-        // let the view update the camera every physics step
+        // Let the view update the camera every physics step.
         level.addStepListener(view);
 
         final JFrame frame = new JFrame("City Game");
@@ -123,8 +121,7 @@ public class Game {
                 view.requestFocusInWindow();
             }
         });
-        // The NEXT LEVEL button in the menu calls this, so all level switching
-        // also stays centralised in Game.java.
+        // The next-level overlay calls back into Game to switch levels.
         levelCompleteOverlay = new LevelCompleteOverlay(() -> {
             goToNextLevel();
         });
@@ -155,28 +152,27 @@ public class Game {
         menuOverlay.setVisible(false);
 
         levelCompleteOverlay.setFocusable(false);
-        // Don't let the overlay steal keyboard focus unless it's actually visible
+        // Keep overlays from stealing keyboard focus unless needed.
         respawnOverlay.setFocusable(false);
-        // start hidden
+        // Start overlays hidden.
         respawnOverlay.setVisible(false);
         levelCompleteOverlay.setVisible(false);
 
-        // Connect keyboard to player
+        // Connect keyboard input to the player.
         PlayerController controller = new PlayerController(hero1);
         level.addStepListener(controller);
 
-        // Attach input to the view (more reliable than frame-only)
+        // Attach input listeners to the view.
         view.addKeyListener(controller);
         view.setFocusable(true);
-        // Mouse listener for MENU button and shooting
+        // Mouse input handles both the menu button and projectile firing.
         view.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 int x = e.getX();
                 int y = e.getY();
 
-                // Match the exact MENU box drawn in paintForeground:
-                // menuX = getWidth() - 100, menuY = 10, menuW = 80, menuH = 30
+                // Match the menu button area drawn in the HUD.
                 int menuX = view.getWidth() - 100;
                 int menuY = 10;
                 int menuW = 80;
@@ -190,29 +186,28 @@ public class Game {
                     return;
                 }
 
-                // Fire projectile toward mouse world position
+                // Fire a projectile toward the mouse position in world space.
                 Vec2 mouseWorld = view.screenToWorld(x, y);
                 Vec2 heroPos = hero1.getPosition();
                 Vec2 direction = new Vec2(mouseWorld.x - heroPos.x, mouseWorld.y - heroPos.y);
 
-                // Use movement direction only when the hero is actually moving.
-                // If standing still, let the mouse decide the shot direction.
+                // Only force shot direction when the player is already moving.
                 float playerVelX = hero1.getLinearVelocity().x;
                 float facingDeadzone = 0.1f;
 
                 if (playerVelX > facingDeadzone) {
-                    // moving right: do not allow the shot to go left
+                    // While moving right, keep shots moving right.
                     if (direction.x < 0) {
                         direction.x = Math.abs(direction.x);
                     }
                 } else if (playerVelX < -facingDeadzone) {
-                    // moving left: do not allow the shot to go right
+                    // While moving left, keep shots moving left.
                     if (direction.x > 0) {
                         direction.x = -Math.abs(direction.x);
                     }
                 }
 
-                // Spawn the projectile on the same side it will actually travel.
+                // Spawn the projectile slightly in front of the player.
                 float offsetX = (direction.x >= 0) ? 1.0f : -1.0f;
 
                 Projectile projectile = new Projectile(level,
@@ -317,16 +312,15 @@ public class Game {
 
     public void goToNextLevel() {
 
-        // Ignore repeated calls while a level transition is already happening.
+        // Ignore repeated level-change calls while a transition is already running.
         if (switchingLevel) {
             return;
         }
         switchingLevel = true;
 
-        // Ask for the next level first.
+        // Ask the current level for the next level.
         GameLevel next = currentLevel.getNextLevel();
 
-        // If there is no next level, keep the current level stopped and show the end screen.
         // If there is no next level, the game is finished.
         if (next == null) {
             currentLevel.stop();
@@ -336,17 +330,17 @@ public class Game {
             return;
         }
 
-        // Hide old overlay before switching.
+        // Hide the level-complete overlay before switching.
         hideLevelCompleteScreen();
 
-        // Stop old level and switch.
+        // Stop the old level and switch references.
         currentLevel.stop();
         currentLevel = next;
 
-        // Keep gravity consistent across levels.
+        // Keep gravity consistent after changing levels.
         currentLevel.setGravity(20f);
 
-        // Rebuild window with new level.
+        // Rebuild the window for the new level.
         if (frame != null) {
             frame.dispose();
         }
@@ -452,27 +446,27 @@ public class Game {
         }
     }
 
-    // ____ MAIN ____
+    // Entry point.
     public static void main(String[] args) {
         new Game();
     }
 
-    // Custom view so we can draw background + HUD
+    // Custom view used to draw the background, HUD, and camera follow.
     private static class GameView extends UserView implements StepListener {
 
         private final Image background;
         private final World world;
 
-        // who the camera follows
+        // Player followed by the camera.
         private final summonWizard hero;
 
-        // keep camera vertical position steady (so the screen doesn't bob when jumping)
+        // Keep the camera height steady while the player jumps.
         private final float cameraY = 0.0f;
 
-        // tune this so the background scroll speed feels right
+        // Background scroll tuning.
         private final float pixelsPerMeter = 20.0f;
 
-        // flag for is the level is complete
+        // Stored completion flag for the view.
         private boolean levelComplete = false;
 
         public GameView(World world, summonWizard hero, int width, int height) {
@@ -490,35 +484,34 @@ public class Game {
 
         @Override
         protected void paintBackground(Graphics2D g) {
-            // Draw a horizontally looping background. The camera follows the hero,
-            // so the world scrolls, and we offset the background using hero.x.
+            // Draw a horizontally looping background that scrolls with the player.
 
             int imgW = background.getWidth(this);
             int imgH = background.getHeight(this);
 
-            // image may not be ready the first frame
+            // The image may not be ready on the first frame.
             if (imgW <= 0 || imgH <= 0) {
                 return;
             }
 
-            // scale background to match view height
+            // Scale the background to match the view height.
             float scale = (float) getHeight() / (float) imgH;
             int tileW = Math.round(imgW * scale);
             int tileH = getHeight();
 
-            // hero world X -> pixel shift
+            // Convert player world position into background shift.
             float heroX = hero.getPosition().x;
             int shift = (int) (heroX * pixelsPerMeter);
 
-            // safe modulo to keep shift within [0, tileW)
+            // Keep the shift inside one tile width.
             shift = ((shift % tileW) + tileW) % tileW;
 
-            // draw enough tiles to cover the screen (usually 3 is enough)
+            // Draw enough tiles to cover the full screen width.
             for (int x = -shift - tileW; x < getWidth() + tileW; x += tileW) {
                 g.drawImage(background, x, 0, tileW, tileH, this);
             }
 
-            // apply a per-level tint over the background so each level feels different
+            // Apply the level tint over the background.
             if (world instanceof GameLevel gameLevel) {
                 Color tint = gameLevel.getBackgroundTint();
                 if (tint != null && tint.getAlpha() > 0) {
@@ -536,7 +529,7 @@ public class Game {
             g.drawString("Score: " + hero.getScore(), 10, 20);
             g.drawString("Lives: " + hero.getLives(), 10, 40);
 
-            // Show a short message when a checkpoint has just been activated.
+            // Track checkpoint UI state for this frame.
             boolean showCheckpointMessage = false;
             Checkpoint nextCheckpoint = null;
             float nextCheckpointDx = Float.MAX_VALUE;
@@ -547,7 +540,7 @@ public class Game {
                         showCheckpointMessage = true;
                     }
 
-                    // Find the nearest checkpoint ahead of the player that has not been activated yet.
+                    // Find the nearest checkpoint ahead of the player.
                     if (!checkpoint.isActivated()) {
                         float dx = checkpoint.getPosition().x - hero.getPosition().x;
                         if (dx >= 0 && dx < nextCheckpointDx) {
@@ -566,14 +559,13 @@ public class Game {
             }
             g.drawString("Monsters: " + monsterCount, 10, 60);
 
-            // Draw a small checkpoint arrow near the top of the screen to hint at
-            // the next automatic checkpoint location.
+            // Draw an arrow pointing toward the next checkpoint.
             if (nextCheckpoint != null) {
                 int arrowScreenX = Math.round(getWidth() / 2.0f
                         + (nextCheckpoint.getPosition().x - hero.getPosition().x) * pixelsPerMeter);
                 int arrowY = 18;
 
-                // Keep the arrow on-screen.
+                // Clamp the arrow so it stays on-screen.
                 if (arrowScreenX < 20) {
                     arrowScreenX = 20;
                 }
@@ -583,16 +575,16 @@ public class Game {
 
                 g.setColor(new Color(255, 255, 255, 210));
 
-                // Arrow head
+                // Arrow head.
                 int[] xs = {arrowScreenX - 8, arrowScreenX + 8, arrowScreenX};
                 int[] ys = {arrowY, arrowY, arrowY + 12};
                 g.fillPolygon(xs, ys, 3);
 
-                // Small stem
+                // Arrow stem.
                 g.fillRect(arrowScreenX - 2, arrowY - 10, 4, 10);
             }
 
-            // Show "Checkpoint saved" for a short time after activation.
+            // Show a short checkpoint confirmation message.
             if (showCheckpointMessage) {
                 g.setColor(Color.WHITE);
                 String text = "Checkpoint saved";
@@ -601,33 +593,33 @@ public class Game {
                 g.drawString(text, textX, textY);
             }
 
-            // simple health bar -------------------
+            // Health bar.
             int barX = 10;
             int barY = 80;
             int barW = 160;
             int barH = 12;
 
-            // background box
+            // Bar background.
             g.setColor(new Color(0, 0, 0, 160));
             g.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
 
-            // health fraction
+            // Health fraction.
             float hp = hero.getHealth();
             float maxHp = hero.getMaxHealth();
             float frac = (maxHp <= 0) ? 0 : (hp / maxHp);
             if (frac < 0) frac = 0;
             if (frac > 1) frac = 1;
 
-            // filled portion
+            // Filled health amount.
             g.setColor(Color.GREEN);
             g.fillRect(barX, barY, (int) (barW * frac), barH);
 
-            // outline
+            // Health outline.
             g.setColor(Color.WHITE);
             g.drawRect(barX, barY, barW, barH);
             g.drawString("HP", barX + barW + 10, barY + barH);
 
-            // shield bar (blue, half width, below health)
+            // Shield bar.
             int shieldBarX = 10;
             int shieldBarY = 100;
             int shieldBarW = 80;
@@ -649,17 +641,17 @@ public class Game {
             g.drawRect(shieldBarX, shieldBarY, shieldBarW, shieldBarH);
             g.drawString("SH", shieldBarX + shieldBarW + 10, shieldBarY + shieldBarH);
 
-            // MENU button (top-right with outline box)
+            // Menu button.
             int menuX = getWidth() - 100;
             int menuY = 10;
             int menuW = 80;
             int menuH = 30;
 
-            // draw box
+            // Button outline.
             g.setColor(Color.WHITE);
             g.drawRect(menuX, menuY, menuW, menuH);
 
-            // draw text centered-ish inside box
+            // Button label.
             g.drawString("MENU", menuX + 15, menuY + 20);
         }
 
@@ -670,11 +662,11 @@ public class Game {
 
         @Override
         public void postStep(StepEvent e) {
-            // follow hero horizontally, keep a steady vertical camera position
+            // Follow the player horizontally while keeping a fixed camera height.
             setCentre(new Vec2(hero.getPosition().x, cameraY));
         }
 
-        //SETTER
+        // Setter used by the view.
         public void setLevelComplete(boolean levelComplete) {
             this.levelComplete = levelComplete;
         }

@@ -18,7 +18,7 @@ import java.io.ByteArrayInputStream;
 
 public class Monster extends DynamicBody implements StepListener {
 
-    // Wider than tall to better match your sprite
+    // Hitbox sized to roughly match the sprite.
     private static final BoxShape MONSTER_SHAPE = new BoxShape(1.8f, 1.2f);
 
     private static final BodyImage MONSTER_IMAGE =
@@ -65,7 +65,7 @@ public class Monster extends DynamicBody implements StepListener {
         this.leftBound = leftBound;
         this.rightBound = rightBound;
         this.lastJumpTime = 0;
-        this.hitsRemaining = 3 + (int) (Math.random() * 7); // 3 to 9 hits
+        this.hitsRemaining = 3 + (int) (Math.random() * 7); // Random durability between 3 and 9 hits
         this.dying = false;
         this.deathStartTimeMs = 0;
     }
@@ -82,6 +82,7 @@ public class Monster extends DynamicBody implements StepListener {
         return dying;
     }
 
+    // Called when the monster is hit by a projectile.
     public void takeProjectileHit(summonWizard hero) {
         if (dying) {
             return;
@@ -96,6 +97,7 @@ public class Monster extends DynamicBody implements StepListener {
         }
     }
 
+    // Starts the death sequence (animation + reward).
     private void startDeath(summonWizard hero) {
         dying = true;
         deathStartTimeMs = System.currentTimeMillis();
@@ -105,17 +107,20 @@ public class Monster extends DynamicBody implements StepListener {
         playDeathSound();
     }
 
+    // Play death sound effect.
     private void playDeathSound() {
         playSoundAsync(DEATH_SOUND);
     }
 
+    // Play hit sound effect.
     private void playHitSound() {
         playSoundAsync(HIT_SOUND);
     }
 
+    // Plays a cached sound on a separate thread to avoid freezing the game.
     private void playSoundAsync(CachedSound sound) {
         if (sound == null || Game.soundMuted) {
-            return;
+            return; // Skip if muted or sound not loaded
         }
 
         Thread soundThread = new Thread(() -> {
@@ -148,6 +153,7 @@ public class Monster extends DynamicBody implements StepListener {
         soundThread.start();
     }
 
+    // Loads a sound file into memory once to reduce playback delay.
     private static CachedSound loadSound(String path) {
         try {
             File soundFile = new File(path);
@@ -171,6 +177,7 @@ public class Monster extends DynamicBody implements StepListener {
         this.speed = speed;
     }
 
+    // Default movement behaviour when not chasing the player.
     public void patrol() {
         if (dying) {
             return;
@@ -200,40 +207,45 @@ public class Monster extends DynamicBody implements StepListener {
         float dx = heroPos.x - monsterPos.x;
         float dy = heroPos.y - monsterPos.y;
 
-        // If player is far, just patrol
+        // If the player is out of range, continue patrolling
         if (Math.abs(dx) > chaseRange) {
             patrol();
             return;
         }
 
-        // Move toward player
+        // Move horizontally toward the player
         if (dx > 0) {
             setLinearVelocity(new Vec2(speed, getLinearVelocity().y));
         } else {
             setLinearVelocity(new Vec2(-speed, getLinearVelocity().y));
         }
 
-        // Jump if player is above (with cooldown)
+        // Jump if the player is above, with a cooldown to prevent spam
         long now = System.currentTimeMillis();
         if (dy > 1.5f && now - lastJumpTime > 1200) {
             setLinearVelocity(new Vec2(getLinearVelocity().x, jumpStrength));
             lastJumpTime = now;
         }
     }
+    // Handles death animation and keeps the monster upright during normal movement.
     @Override
     public void preStep(StepEvent e) {
         if (dying) {
+            // Calculate how long the death animation has been running
             long elapsedMs = System.currentTimeMillis() - deathStartTimeMs;
             float progress = elapsedMs / 1000.0f;
 
             setLinearVelocity(new Vec2(0, 0));
+            // Rotate once over the duration of the animation
             setAngle((float) (Math.PI * 2 * progress));
 
+            // Shrink the sprite as it dies
             var img = getImages().isEmpty() ? null : getImages().get(0);
             if (img != null) {
                 img.setScale(Math.max(0f, 1.0f - progress));
             }
 
+            // Remove the monster after the animation finishes
             if (progress >= 1.0f) {
                 destroy();
             }
