@@ -69,7 +69,7 @@ public class Game {
         }
 
         // Debug viewer shows hitboxes during testing.
-        JFrame debugView = new DebugViewer(level, 500, 500);
+        // JFrame debugView = new DebugViewer(level, 500, 500);
 
         // Start the physics simulation.
         level.start();
